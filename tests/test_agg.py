@@ -1,7 +1,7 @@
 """Testes de agregação sintética de consumo."""
 import numpy as np
 import pandas as pd
-from lusoenergia.agg import energia, diario, perfil_diario
+from lusoenergia.agg import energia, diario, perfil_diario, perfil_semanal
 
 
 def test_energia_dia_de_60_watts():
@@ -31,3 +31,12 @@ def test_perfil_diario_mantem_24_horas():
     assert len(perfil) == 24
     assert np.allclose(perfil["kwh"], 0.06)
     assert np.allclose(perfil["cobertura"], 1.0)
+
+
+def test_perfil_semanal_tem_sete_dias():
+    """Resume uma semana sintética em sete médias diárias."""
+    idx = pd.date_range("2007-02-05", periods=7 * 1440, freq="min")
+    df = pd.DataFrame({"Global_active_power": np.full(len(idx), 0.06)}, index=idx)
+    perfil = perfil_semanal(df, min_cobertura=0.8)
+    assert len(perfil) == 7
+    assert np.allclose(perfil["kwh"], 1.44)

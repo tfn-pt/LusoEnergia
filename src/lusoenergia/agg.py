@@ -25,3 +25,10 @@ def perfil_diario(df: pd.DataFrame) -> pd.DataFrame:
     """Calcula consumo horário médio ao longo dos dias observados."""
     horario = energia(df, "h")
     return horario.assign(hora=horario.index.hour).groupby("hora").mean()
+
+
+def perfil_semanal(df: pd.DataFrame, min_cobertura: float = 0.8) -> pd.DataFrame:
+    """Calcula energia diária média por dia da semana, sem dias incompletos."""
+    dias = diario(df, min_cobertura)
+    perfil = dias.assign(dia_semana=dias.index.dayofweek).groupby("dia_semana").mean()
+    return perfil.rename_axis("dia_semana")
