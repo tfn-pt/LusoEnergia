@@ -19,3 +19,10 @@ def z_robusto(serie: pd.Series) -> pd.Series:
         delta = serie - mediana
         return delta.map(lambda x: 0.0 if x == 0 else float("inf") * (1 if x > 0 else -1))
     return 0.6745 * (serie - mediana) / mad
+
+
+def pivot_dia_hora(df: pd.DataFrame, coluna: str = "Global_active_power") -> pd.DataFrame:
+    """Constrói uma matriz dia × hora para investigar observações extremas."""
+    dias = df.index.normalize()
+    horas = df.index.hour
+    return df[coluna].groupby([dias, horas]).mean().unstack()
