@@ -31,7 +31,7 @@
 | W1 | ✅ completa localmente; CP1 aguarda confirmacao humana e da Maquina B |
 | W2 | ✅ concluida localmente; verify_python terminou verde |
 | W3 | ✅ concluída localmente; `verify_python` verde para NB01–NB03 e NB05; `run_final` desativado; números v4 pendentes de reconfirmação |
-| W4 | ⬜ CP3 — por iniciar |
+| W4 | 🟡 parcial: seleção/RFE/LassoCV, sinais ADWIN e IO de resultados testados; falta fechar a especificação do grid/alarmes e artefactos |
 | W5 | ⬜ Entrega — por iniciar |
 
 ## Semana 2 - provas locais (2026-11-11)
@@ -57,6 +57,20 @@
 | NB05 e gate W3 | Git Bash `scripts/verify_python.sh` → `67 passed, 1 warning`; NB01, NB02, NB03 e NB05 executados; `verify_python: verificação concluída`. Lint: `Verificação de caminhos limpa.` | ✅ local |
 
 O notebook v4 externo foi consultado como referência. A matriz minuto a minuto do v4 não cabe no contrato diário aprovado; o leak sintético é estimado com a taxa média diária e o início aleatório conserva a janela horária do v4. Não há resultados finais reconfirmados do v4: qualquer número correspondente é «(v4, a reconfirmar)». `ausencias.run_final` continua `false`.
+
+## Semana 4 — implementação parcial (2026-11-11)
+
+| Item | Prova | Estado |
+|---|---|---|
+| Seleção em Pipeline | `.venv\Scripts\python.exe -m pytest -q tests/test_cv.py` → `6 passed`; filtro, RFE e LassoCV; validação interna e externa temporal. | ✅ |
+| Estabilidade de seleção | Teste sintético garante frequência em ≥4/5 dobras e presença em ≥2 métodos. | ✅ |
+| ΔMAE das submedidas | Teste compara cinco dobras temporais com e sem cozinha, lavandaria e aquecimento. | ✅ |
+| Sinais ABC e ADWIN | `.venv\Scripts\python.exe -m pytest -q tests/test_drift.py` → `2 passed`; sinais diário/subdiário e mudança sintética detetada com River. API `update()`/`drift_detected` conferida na implementação oficial River. | ✅ componente; NB04 pendente |
+| IO de resultados | `.venv\Scripts\python.exe -m pytest -q tests/test_resultados.py` → `1 passed`; round-trip JSON conserva os valores e hash de configuração. | ✅ |
+| Gate local de testes | `.venv\Scripts\python.exe -m pytest -q` → `74 passed, 1 warning`; Git Bash `scripts/lint_paths.sh` → caminhos limpos. | ✅ |
+| Cinco tipos de explicação, injeção de anomalias e grelha janela × limiar | Especificação proposta está pendente de resposta humana; não escolhidos limiares/janelas finais. | ⬜ |
+| Artefactos dashboard e NB04 | Ainda não implementados. | ⬜ |
+| Configuração W4 | `janela_dias=7` e `ewma_alpha=0.3` continuam valores iniciais; nenhuma alteração feita. | ❓ autorização necessária após prova |
 
 Contrato diário confirmado pelo utilizador: `kwh`, `cobertura`, `cozinha_kwh`, `lavandaria_kwh`, `aquecimento_kwh`, `noite_kwh`, `tensao_media`. `run_final` mantém-se `false`.
 
@@ -190,7 +204,7 @@ Python 3.11.9 no venv `.venv`; freeze integral registado em `requirements.txt` (
 
 1. EC/TN: confirmar hash, ambiente e revisao cruzada na Maquina B; explicar oralmente o loader.
 2. EC/TN: rever W1 e W2 localmente e alinhar nomes/rubrica do dashboard com o enunciado.
-3. Iniciar W4 com prova para cada escolha; perguntar antes de qualquer alteração à configuração.
+3. Concluir W4 após fixar, com revisão humana, os tipos de alarme e o desenho da grelha; pedir autorização antes de alterar a configuração.
 4. EC e TN: obter revisão cruzada e confirmar que ambos explicam o loader.
 5. Preparar W5 após W4; manter confirmação humana CP1 e alinhamento da rubrica visíveis.
 
