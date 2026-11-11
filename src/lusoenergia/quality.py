@@ -5,27 +5,15 @@ from lusoenergia.config import raiz_do_repo
 
 
 def gap_runs(serie_nan: pd.Series) -> pd.DataFrame:
-    """Identifica sequências contínuas de NaNs com início, fim e duração em min."""
-    is_na = serie_nan.isna()
-    gaps = []
-    em_gap = False
-    ini = None
-
-    for ts, val in is_na.items():
-        if val and not em_gap:
-            em_gap = True
-            ini = ts
-        elif not val and em_gap:
-            em_gap = False
-            duracao = int((ts - ini).total_seconds() / 60)
-            gaps.append({"inicio": str(ini), "fim": str(ts), "duracao_min": duracao})
-
-    if em_gap:
-        duracao = int((serie_nan.index[-1] - ini).total_seconds() / 60) + 1
-        gaps.append({"inicio": str(ini), "fim": str(serie_nan.index[-1]), "duracao_min": duracao})
-
-    return pd.DataFrame(gaps) if gaps else pd.DataFrame(columns=["inicio", "fim", "duracao_min"])
-
+    """Identifica sequ?ncias de NaN e devolve in?cio, fim inclusivo e dura??o."""
+    mascara = serie_nan.isna()
+    grupos = mascara.ne(mascara.shift(fill_value=False)).cumsum()
+    lacunas = []
+    for _, bloco in serie_nan[mascara].groupby(grupos[mascara]):
+        inicio, fim = bloco.index[0], bloco.index[-1]
+        lacunas.append({"inicio": inicio, "fim": fim,
+                       "duracao_min": int(len(bloco))})
+    return pd.DataFrame(lacunas, columns=["inicio", "fim", "duracao_min"])
 
 def classificar_lacunas(df_gaps: pd.DataFrame, cfg: dict) -> pd.DataFrame:
     """Classifica lacunas nos 3 escalões (<=5min, 5min-6h, >6h)."""
