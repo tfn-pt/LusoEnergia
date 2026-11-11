@@ -24,3 +24,11 @@ def heatmap_missing(df, saida: str | Path) -> Path:
     ax.set_ylabel("Variável")
     fig.colorbar(imagem, ax=ax, label="Missing (%)")
     return finalize_fig(fig, "Missing diário por variável", "UCI Household Power", saida)
+
+
+def figura_perfil_diario(perfil, saida: str | Path) -> Path:
+    """Desenha consumo horário médio com eixo de barras iniciado em zero."""
+    fig, ax = plt.subplots(figsize=(10, 4))
+    ax.bar(perfil.index, perfil["kwh"], color="#2878b5")
+    ax.set(xlabel="Hora do dia", ylabel="Energia média (kWh)", ylim=(0, None))
+    return finalize_fig(fig, "Perfil médio diário", "UCI Household Power", saida)
