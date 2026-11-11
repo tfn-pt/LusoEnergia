@@ -1,6 +1,6 @@
 {
   "n_linhas": 787680,
-  "missing_total_pct": 0.5,
+  "missing_total_pct": 0.5000761730652041,
   "missing_por_variavel_pct": {
     "Global_active_power": 0.5000761730652041,
     "Global_reactive_power": 0.5000761730652041,
@@ -12,7 +12,7 @@
   },
   "maior_lacuna": {
     "inicio": "2007-04-28 00:21:00",
-    "fim": "2007-04-30 14:24:00",
+    "fim": "2007-04-30 14:23:00",
     "duracao_min": 3723
   },
   "dias_sem_leituras": 1,

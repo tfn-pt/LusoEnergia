@@ -1,6 +1,7 @@
 """Testes unitários de identificação e classificação de lacunas."""
 import pandas as pd
-from lusoenergia.quality import gap_runs, classificar_lacunas
+from lusoenergia.quality import gap_runs, classificar_lacunas, janela_medidas
+import lusoenergia.quality as modulo_quality
 
 
 def test_gap_runs_e_escaloes():
@@ -33,3 +34,17 @@ def test_classificar_tres_escaloes_cobertura_e_exclusao():
     assert res["falha_medicao"].tolist() == [False, False, True]
     assert res["excluir_media"].tolist() == [False, False, True]
     assert res["dia_conta"].tolist() == [True, False, False]
+
+
+def test_janela_medidas_grava_seis_indicadores(tmp_path, monkeypatch):
+    """Gera os campos previstos e serializa timestamps como texto ISO."""
+    idx = pd.date_range("2007-02-01", periods=10, freq="min")
+    df = pd.DataFrame({"Global_active_power": [1.0, 1.0, float('nan'), float('nan'), 1.0,
+                                                1.0, 1.0, 1.0, 1.0, 1.0]}, index=idx)
+    monkeypatch.setattr(modulo_quality, "raiz_do_repo", lambda: tmp_path)
+    res = janela_medidas(df, {})
+    assert set(res) == {"n_linhas", "missing_total_pct", "missing_por_variavel_pct",
+                        "maior_lacuna", "dias_sem_leituras", "missing_por_mes"}
+    assert res["n_linhas"] == 10
+    assert res["maior_lacuna"]["duracao_min"] == 2
+    assert (tmp_path / "results/janela_medidas.json").exists()

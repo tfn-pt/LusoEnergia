@@ -50,35 +50,24 @@ def aplicar_limpeza(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
 
 
 def janela_medidas(df: pd.DataFrame, cfg: dict) -> dict:
-    """Gera o dicionário da auditoria e grava results/janela_medidas.json."""
-    n_linhas = len(df)
-    missing_tot = float(df["Global_active_power"].isna().mean() * 100)
-    missing_por_var = {c: float(df[c].isna().mean() * 100) for c in df.columns}
-
+    """Calcula os seis indicadores de cobertura e grava o JSON de auditoria."""
+    colunas = df.columns
+    missing_por_var = {c: float(df[c].isna().mean() * 100) for c in colunas}
     gaps = gap_runs(df["Global_active_power"])
-    if not gaps.empty:
-        maior = gaps.sort_values("duracao_min", ascending=False).iloc[0]
-        maior_gap = {"inicio": maior["inicio"], "fim": maior["fim"], "duracao_min": int(maior["duracao_min"])}
+    if gaps.empty:
+        maior = {"inicio": None, "fim": None, "duracao_min": 0}
     else:
-        maior_gap = {"inicio": None, "fim": None, "duracao_min": 0}
-
-    # Dias sem leituras nenhumas
-    dias_sem_leituras = int((df["Global_active_power"].resample("D").count() == 0).sum())
-    missing_por_mes = (df["Global_active_power"].isna().resample("ME").mean() * 100).to_dict()
-    missing_por_mes = {str(k)[:7]: round(v, 2) for k, v in missing_por_mes.items()}
-
-    res = {
-        "n_linhas": n_linhas,
-        "missing_total_pct": round(missing_tot, 3),
-        "missing_por_variavel_pct": missing_por_var,
-        "maior_lacuna": maior_gap,
-        "dias_sem_leituras": dias_sem_leituras,
-        "missing_por_mes": missing_por_mes
-    }
-
+        linha = gaps.loc[gaps["duracao_min"].idxmax()]
+        maior = {"inicio": str(linha.inicio), "fim": str(linha.fim),
+                 "duracao_min": int(linha.duracao_min)}
+    leituras = df.notna().any(axis=1)
+    dias_sem = int((leituras.resample("D").sum() == 0).sum())
+    mensal = (df["Global_active_power"].isna().resample("ME").mean() * 100).to_dict()
+    res = {"n_linhas": len(df), "missing_total_pct": float(df.isna().to_numpy().mean() * 100),
+           "missing_por_variavel_pct": missing_por_var, "maior_lacuna": maior,
+           "dias_sem_leituras": dias_sem,
+           "missing_por_mes": {str(k)[:7]: round(float(v), 2) for k, v in mensal.items()}}
     caminho = raiz_do_repo() / "results" / "janela_medidas.json"
     caminho.parent.mkdir(parents=True, exist_ok=True)
-    with open(caminho, "w", encoding="utf-8") as f:
-        json.dump(res, f, indent=2)
-
+    caminho.write_text(json.dumps(res, indent=2), encoding="utf-8")
     return res
