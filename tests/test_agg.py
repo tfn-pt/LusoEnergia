@@ -1,7 +1,8 @@
 """Testes de agregação sintética de consumo."""
 import numpy as np
 import pandas as pd
-from lusoenergia.agg import energia, diario, perfil_diario, perfil_semanal
+from lusoenergia.agg import (energia, diario, perfil_diario, perfil_semanal,
+                             sumario_hora_dia_semana)
 
 
 def test_energia_dia_de_60_watts():
@@ -65,3 +66,13 @@ def test_diario_agrega_submedidas_noite_e_tensao():
     assert np.isclose(resultado.loc[idx[0].normalize(), "aquecimento_kwh"], 259.2)
     assert np.isclose(resultado.loc[idx[0].normalize(), "noite_kwh"], 0.36)
     assert resultado.loc[idx[0].normalize(), "tensao_media"] == 230.0
+
+
+def test_sumario_hora_dia_semana_inclui_n():
+    """Conta horas observadas por combinação de hora e dia da semana."""
+    idx = pd.date_range("2007-02-05", periods=14 * 1440, freq="min")
+    df = pd.DataFrame({"Global_active_power": 0.06}, index=idx)
+    resumo = sumario_hora_dia_semana(df)
+    assert len(resumo) == 24 * 7
+    assert resumo["n"].eq(2).all()
+    assert np.allclose(resumo["kwh"], 0.06)

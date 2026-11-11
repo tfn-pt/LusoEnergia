@@ -61,3 +61,12 @@ def perfil_semanal(df: pd.DataFrame, min_cobertura: float = 0.8,
     dias = diario(df, min_cobertura, falha_medicao_min)
     perfil = dias.assign(dia_semana=dias.index.dayofweek).groupby("dia_semana").mean()
     return perfil.rename_axis("dia_semana")
+
+
+def sumario_hora_dia_semana(df: pd.DataFrame) -> pd.DataFrame:
+    """Resume kWh médio e número de horas por hora e dia da semana."""
+    horas = energia(df, "h")["kwh"].rename("kwh").to_frame()
+    horas["dia_semana"] = horas.index.dayofweek
+    horas["hora"] = horas.index.hour
+    return horas.groupby(["hora", "dia_semana"])["kwh"].agg(
+        kwh="mean", n="count").reset_index()
