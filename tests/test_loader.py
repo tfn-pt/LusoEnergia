@@ -1,7 +1,7 @@
 """Testes unitários do carregador e validação de contratos."""
 import pandas as pd
 import pytest
-from lusoenergia.io import validar_dados, ensure_raw
+from lusoenergia.io import validar_dados, ensure_raw, carregar_dados
 import lusoenergia.io as modulo_io
 from lusoenergia.config import raiz_do_repo
 from pathlib import Path
@@ -131,6 +131,34 @@ def test_validar_voltagem_ate_300():
     df.loc[:, "Voltage"] = 301.0
     with pytest.raises(AssertionError, match="Voltage"):
         validar_dados(df, config_janela())
+
+
+def test_carregar_mini_ficheiro_converte_interrogacao_em_nan(tmp_path, monkeypatch):
+    """Confirma que o marcador ? vira NaN na leitura e não é preenchido."""
+    import hashlib
+    import json
+
+    monkeypatch.setattr(modulo_io, "raiz_do_repo", lambda: tmp_path)
+    raw = tmp_path / "data/raw/household_power_consumption.txt"
+    raw.parent.mkdir(parents=True)
+    cabecalho = "Date;Time;Global_active_power;Global_reactive_power;Voltage;Global_intensity;Sub_metering_1;Sub_metering_2;Sub_metering_3"
+    linhas = [cabecalho]
+    for minuto in range(10):
+        valor = "?" if minuto == 3 else "1.0"
+        linhas.append(f"01/02/2007;00:0{minuto}:00;{valor};0.1;230;4;0;0;0")
+    raw.write_text("\n".join(linhas) + "\n", encoding="utf-8")
+    hash_raw = hashlib.sha256(raw.read_bytes()).hexdigest()
+    (tmp_path / "data/checksums.txt").write_text(f"{hash_raw}  {raw.name}\n")
+    (tmp_path / "results").mkdir()
+    (tmp_path / "results/janela_medidas.json").write_text(json.dumps({"n_linhas": 10}))
+    cfg = {"dados": {"raw_url": "https://uci.example/data.zip",
+                     "raw_ficheiro": "data/raw/household_power_consumption.txt",
+                     "cache_parquet": "data/interim/minuto.parquet"},
+           "janela": {"inicio": "2007-02-01", "fim_exclusivo": "2007-02-01 00:10"}}
+    df = carregar_dados(cfg, usar_cache=False)
+    assert len(df) == 10
+    assert pd.isna(df.iloc[3]["Global_active_power"])
+    assert df.iloc[4]["Global_active_power"] == 1.0
 
 
 def test_validar_dados_sucesso():

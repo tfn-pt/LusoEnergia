@@ -80,29 +80,27 @@ def validar_dados(df: pd.DataFrame, cfg: dict) -> None:
             assert len(df) == medidas["n_linhas"], "Contagem diverge de janela_medidas.json."
 
 def carregar_dados(cfg: dict, usar_cache: bool = True) -> pd.DataFrame:
-    """Lê, tipa, filtra na janela e devolve DataFrame minute-level."""
+    """Carrega medi??es cruas, aplica a janela e valida sem preencher NaN."""
     raiz = raiz_do_repo()
     parquet_path = raiz / cfg["dados"]["cache_parquet"]
-
     if usar_cache and parquet_path.exists():
-        df = pd.read_parquet(parquet_path)
-        validar_dados(df, cfg)
-        return df
+        dados = pd.read_parquet(parquet_path)
+        validar_dados(dados, cfg)
+        return dados
 
-    raw_path = raiz / cfg["dados"]["raw_ficheiro"]
-    df = pd.read_csv(raw_path, sep=";", na_values=["?"], low_memory=False)
-    df["dt"] = pd.to_datetime(df["Date"] + " " + df["Time"], format="%d/%m/%Y %H:%M:%S")
+    raw_path = ensure_raw(cfg)
+    df = pd.read_csv(raw_path, sep=";", na_values="?", low_memory=False)
+    esperadas = ["Date", "Time", "Global_active_power", "Global_reactive_power", "Voltage",
+                 "Global_intensity", "Sub_metering_1", "Sub_metering_2", "Sub_metering_3"]
+    assert list(df.columns) == esperadas, "O ficheiro raw n?o tem as nove colunas esperadas."
+    df["dt"] = pd.to_datetime(df["Date"] + " " + df["Time"], dayfirst=True)
     df = df.drop(columns=["Date", "Time"]).set_index("dt").sort_index()
-
-    cols_num = [
-        "Global_active_power", "Global_reactive_power", "Voltage",
-        "Global_intensity", "Sub_metering_1", "Sub_metering_2", "Sub_metering_3"
-    ]
-    df[cols_num] = df[cols_num].astype("float64")
-
-    df = df[(df.index >= cfg["janela"]["inicio"]) & (df.index < cfg["janela"]["fim_exclusivo"])].copy()
+    medidas = esperadas[2:]
+    df[medidas] = df[medidas].astype("float64")
+    inicio = pd.Timestamp(cfg["janela"]["inicio"])
+    fim = pd.Timestamp(cfg["janela"]["fim_exclusivo"])
+    df = df.loc[(df.index >= inicio) & (df.index < fim)].copy()
     validar_dados(df, cfg)
-
     parquet_path.parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(parquet_path)
     return df
