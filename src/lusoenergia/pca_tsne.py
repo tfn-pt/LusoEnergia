@@ -1,6 +1,8 @@
 """Representações não supervisionadas dos perfis horários diários."""
 import pandas as pd
 from sklearn.decomposition import PCA
+from sklearn.manifold import TSNE, trustworthiness as medir_trustworthiness
+import numpy as np
 
 
 def matriz_perfis(df: pd.DataFrame, min_cobertura: float) -> pd.DataFrame:
@@ -28,3 +30,24 @@ def pca(perfis: pd.DataFrame) -> dict:
     return {"scores": scores, "loadings": loadings,
             "variancia_explicada": modelo.explained_variance_ratio_.tolist(),
             "correlacao_pc1_fim_semana": float(scores.pc1.corr(fim_semana))}
+
+
+def tsne(perfis: pd.DataFrame, seed: int, etapa: int) -> dict:
+    """Gera três embeddings t-SNE reproduzíveis, sem interpretar distâncias."""
+    if len(perfis) < 4:
+        raise ValueError("t-SNE requer pelo menos quatro dias válidos.")
+    rng = np.random.default_rng([seed, etapa])
+    perplexidade = min(30.0, (len(perfis) - 1) / 3)
+    saidas = {}
+    for semente in rng.integers(0, 2**32 - 1, size=3):
+        coord = TSNE(n_components=2, random_state=int(semente),
+                     perplexity=perplexidade, init="pca", learning_rate="auto").fit_transform(perfis)
+        saidas[int(semente)] = pd.DataFrame(coord, index=perfis.index, columns=["tsne1", "tsne2"])
+    return saidas
+
+
+def trustworthiness(perfis: pd.DataFrame, embeddings: dict) -> dict:
+    """Calcula trustworthiness por seed para avaliar vizinhanças locais."""
+    n_vizinhos = min(5, max(1, (len(perfis) - 1) // 2))
+    return {seed: float(medir_trustworthiness(perfis, coord, n_neighbors=n_vizinhos))
+            for seed, coord in embeddings.items()}
