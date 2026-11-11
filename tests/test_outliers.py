@@ -1,6 +1,7 @@
 """Testes de sinalização sem remoção de valores."""
 import pandas as pd
-from lusoenergia.outliers import iqr_flags, z_robusto, pivot_dia_hora, tabela_outliers
+from lusoenergia.outliers import (iqr_flags, z_robusto, pivot_dia_hora,
+                                  tabela_outliers, resumo_descritivo)
 
 
 def test_iqr_flags_sinaliza_sem_alterar_serie():
@@ -43,3 +44,10 @@ def test_tabela_outliers_mantem_valor_e_hipotese():
     tabela = tabela_outliers(serie)
     assert list(tabela.columns) == ["data", "valor", "hipotese"]
     assert tabela.iloc[0]["valor"] == 100
+
+
+def test_resumo_descritivo_devolve_quantiles():
+    """Inclui mediana e percentil 95 no resumo."""
+    res = resumo_descritivo(pd.Series([1.0, 2.0, 3.0, 4.0]))
+    assert res["50%"] == 2.5
+    assert "95%" in res.index

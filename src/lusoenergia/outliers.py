@@ -34,3 +34,8 @@ def tabela_outliers(serie: pd.Series) -> pd.DataFrame:
     tabela = serie.loc[flags].rename("valor").to_frame()
     tabela["hipotese"] = "extremo estatístico; investigar contexto, não eliminar"
     return tabela.reset_index(names="data")
+
+
+def resumo_descritivo(serie: pd.Series) -> pd.Series:
+    """Calcula estatísticas descritivas de uma série sem alterar os dados."""
+    return serie.describe(percentiles=[0.25, 0.5, 0.75, 0.95])
