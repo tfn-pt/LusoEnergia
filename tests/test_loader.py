@@ -77,6 +77,20 @@ def test_validar_indice_temporal_unico_e_ordenado():
         validar_dados(quadro(idx), config_janela())
 
 
+def test_validar_rejeita_timestamps_duplicados():
+    """Rejeita índices com timestamps repetidos mesmo quando estão ordenados."""
+    idx = pd.DatetimeIndex(["2007-02-01 00:00", "2007-02-01 00:00"])
+    with pytest.raises(AssertionError, match="duplicados"):
+        validar_dados(quadro(idx), config_janela())
+
+
+def test_validar_exige_datetimeindex():
+    """Rejeita índice que não seja temporal."""
+    df = quadro(pd.Index([1, 2]))
+    with pytest.raises(AssertionError, match="DatetimeIndex"):
+        validar_dados(df, config_janela())
+
+
 def test_validar_tipos_float64():
     """Rejeita coluna de medida com tipo não numérico float64."""
     df = quadro(pd.date_range("2007-02-01", periods=2, freq="min"))
