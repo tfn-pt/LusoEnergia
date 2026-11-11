@@ -10,3 +10,4 @@ src/lusoenergia.egg-info/dependency_links.txt
 src/lusoenergia.egg-info/requires.txt
 src/lusoenergia.egg-info/top_level.txt
 tests/test_gaps.py
+tests/test_loader.py
