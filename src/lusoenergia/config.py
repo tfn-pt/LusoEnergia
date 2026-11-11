@@ -5,7 +5,7 @@ import yaml
 
 def raiz_do_repo() -> Path:
     """Procura a raiz do repositório procurando por pyproject.toml."""
-    atual = Path.cwd().resolve()
+    atual = Path(__file__).resolve().parent
     for pasta in [atual, *atual.parents]:
         if (pasta / "pyproject.toml").exists():
             return pasta

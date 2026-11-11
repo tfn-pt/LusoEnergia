@@ -2,6 +2,14 @@
 import pandas as pd
 import pytest
 from lusoenergia.io import validar_dados
+from lusoenergia.config import raiz_do_repo
+from pathlib import Path
+
+
+def test_raiz_do_repo_independente_do_directorio_actual(tmp_path, monkeypatch):
+    """Resolve a raiz do pacote quando o processo estÃ¡ noutra pasta."""
+    monkeypatch.chdir(tmp_path)
+    assert raiz_do_repo() == Path(__file__).resolve().parents[1]
 
 
 def test_validar_dados_sucesso():
