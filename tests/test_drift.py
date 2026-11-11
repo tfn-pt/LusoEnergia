@@ -52,5 +52,5 @@ def test_injetar_anomalias_rejeita_janela_curta_para_cem_injecoes():
     """Falha com diagnóstico quando a janela não suporta 100 injeções espaçadas."""
     idx = pd.date_range("2007-02-01", periods=547, freq="D")
     with pytest.raises(ValueError, match="são pedidos 100"):
-        injetar_anomalias(pd.Series(1.0, index=idx), rng=np.random.default_rng(7),
+        injetar_anomalias(pd.Series(1.0, index=idx), rng=np.random.default_rng([107742, 7]),
                            fatores=[0.5, 0.7, 1.3, 1.5, 2.0])

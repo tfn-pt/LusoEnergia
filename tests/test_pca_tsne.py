@@ -15,7 +15,7 @@ def test_matriz_perfis_normaliza_dia_completo():
 
 def test_pca_devolve_variancia_loadings_e_correlacao():
     """Produz dois componentes e loadings horários."""
-    rng = np.random.default_rng(107742)
+    rng = np.random.default_rng([107742, 21])
     idx = pd.date_range("2007-02-01", periods=14, freq="D")
     x = rng.uniform(0.1, 1.0, size=(14, 24))
     perfis = pd.DataFrame(x / x.sum(axis=1, keepdims=True), index=idx)
@@ -27,7 +27,7 @@ def test_pca_devolve_variancia_loadings_e_correlacao():
 
 def test_tsne_genera_tres_seeds_e_trustworthiness():
     """Produz três mapas e métricas locais sem assumir distâncias globais."""
-    rng = np.random.default_rng(12)
+    rng = np.random.default_rng([107742, 22])
     perfis = pd.DataFrame(rng.normal(size=(20, 5)),
                           index=pd.date_range("2007-02-01", periods=20, freq="D"))
     mapas = tsne(perfis, seed=107742, etapa=2)

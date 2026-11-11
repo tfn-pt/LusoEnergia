@@ -77,7 +77,7 @@ def test_gerar_ausencia_escolhe_dadores_normais_em_raio_de_trinta_dias():
     diario.loc[idx[60:63], "noite_kwh"] = 6.0
     diario.loc[idx[30:33], "kwh"] = 5.0
     original = diario.copy()
-    rng = np.random.default_rng(107742)
+    rng = np.random.default_rng([107742, 51])
     saida = gerar_ausencia(diario, idx[60], 3, 60, rng)
     assert np.allclose(saida.loc[idx[60:63], "kwh"], 37.0)
     pd.testing.assert_frame_equal(diario, original)
@@ -102,7 +102,7 @@ def test_ensaiar_injecao_compara_deteccao_com_intervalo_conhecido():
     cfg = {"ausencias": {"razao_media_max": 0.7, "p95_max": 0.6,
                          "n_min_dias": 3, "tolerancia_dias": 1}}
     caso = ensaiar_injecao(diario, cfg, idx[19], 3, 0,
-                           np.random.default_rng(107742))
+                           np.random.default_rng([107742, 52]))
     assert caso["detetada"] is True
     assert np.isclose(caso["fracao_normal"], 0.5)
 

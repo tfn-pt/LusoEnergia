@@ -4,12 +4,12 @@ import pandas as pd
 from sklearn.pipeline import Pipeline
 from sklearn.model_selection import TimeSeriesSplit
 from lusoenergia.cv import (make_pipeline, avaliar_tss, selecoes_tss,
-                            estabilidade, delta_mae_submedicoes)
+                            estabilidade, delta_mae_submedicoes, prever_tss)
 
 
 def test_make_pipeline_ajusta_transformacoes_e_modelo():
     """Mantém escala, filtro e regressão dentro do estimador composto."""
-    rng = np.random.default_rng(107742)
+    rng = np.random.default_rng([107742, 31])
     X = pd.DataFrame(rng.normal(size=(30, 4)))
     y = X[0] * 2 + rng.normal(size=30) * 0.1
     modelo = make_pipeline("filter", k=2)
@@ -21,7 +21,7 @@ def test_make_pipeline_ajusta_transformacoes_e_modelo():
 
 def test_make_pipeline_tem_filter_rfe_e_lasso_dentro_do_pipeline():
     """Inclui cada estratégia de seleção no Pipeline ajustado por dobra."""
-    rng = np.random.default_rng(107742)
+    rng = np.random.default_rng([107742, 32])
     X = pd.DataFrame(rng.normal(size=(60, 4)))
     y = 2 * X[0] - X[1] + rng.normal(size=60) * 0.01
     for metodo in ("filter", "rfe", "lasso"):
@@ -49,7 +49,7 @@ def test_avaliar_tss_compara_modelo_e_baseline_em_cinco_dobras():
 
 def test_selecoes_tss_regista_variavel_dobra_e_metodo():
     """Guarda decisões dos três métodos em cada dobra temporal."""
-    rng = np.random.default_rng(107742)
+    rng = np.random.default_rng([107742, 33])
     idx = pd.date_range("2007-02-01", periods=60, freq="D")
     X = pd.DataFrame(rng.normal(size=(60, 4)), index=idx, columns=list("abcd"))
     y = 3 * X["a"] + rng.normal(size=60) * 0.01
@@ -76,7 +76,7 @@ def test_estabilidade_requer_quatro_dobras_em_dois_metodos():
 
 def test_delta_mae_compara_com_e_sem_tres_submedidas():
     """Calcula a diferença de MAE em cinco dobras temporais idênticas."""
-    rng = np.random.default_rng(107742)
+    rng = np.random.default_rng([107742, 34])
     idx = pd.date_range("2007-02-01", periods=60, freq="D")
     X = pd.DataFrame(rng.normal(size=(60, 5)), index=idx,
                      columns=["lag1", "cozinha_lag1", "lavandaria_lag1",
@@ -86,3 +86,15 @@ def test_delta_mae_compara_com_e_sem_tres_submedidas():
     resultado = delta_mae_submedicoes(X, y, cfg, "filter", 3)
     assert len(resultado) == 5
     assert np.isfinite(resultado["delta_mae"]).all()
+
+
+def test_prever_tss_devolve_previsoes_fora_da_amostra():
+    """Gera real, modelo e baseline apenas nas datas de teste cronológicas."""
+    idx = pd.date_range("2007-02-01", periods=60, freq="D")
+    X = pd.DataFrame({"lag": np.arange(60, dtype=float)}, index=idx)
+    y = pd.Series(np.arange(60, dtype=float), index=idx)
+    cfg = {"previsao": {"n_splits": 5, "gap": 0, "baseline_lag": 7}}
+    previsoes = prever_tss(X, y, cfg, "filter", 1)
+    assert len(previsoes) == 50
+    assert {"data", "real", "previsto", "baseline"}.issubset(previsoes.columns)
+    assert previsoes["data"].min() > idx[0]

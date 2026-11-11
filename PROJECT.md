@@ -1,7 +1,7 @@
 # LusoEnergia — estado do projecto
 
 **Repositório:** `github.com/tfn-pt/LusoEnergia` · **Janela:** `[2007-02-01, 2008-08-01)` · **Seed:** 107742 · **Equipa:** EC e TN · **Actualizado:** 2026-11-11  
-**Estado global:** CP1 passado na Maquina A; falta confirmacao humana e da Maquina B. W2 concluida localmente; gates finais em execucao.
+**Estado global:** CP1 PASSADO NA M?QUINA A, falta confirma??o humana e da M?quina B. W2?W3 conclu?das localmente; W4 parcial e bloqueada na grelha de anomalias; W5 por iniciar.
 
 > **Histórico:** a primeira tentativa parou porque o comando global não apontava para o venv. Por instrução posterior, a execução passou a usar `.venv\Scripts\python.exe`; o prefixo foi confirmado e a Fase 0 retomada.
 
@@ -30,8 +30,8 @@
 |---|---|
 | W1 | ✅ completa localmente; CP1 aguarda confirmacao humana e da Maquina B |
 | W2 | ✅ concluida localmente; verify_python terminou verde |
-| W3 | ✅ concluída localmente; `verify_python` verde para NB01–NB03 e NB05; `run_final` desativado; números v4 pendentes de reconfirmação |
-| W4 | 🟡 parcial: seleção/RFE/LassoCV, sinais ADWIN e IO de resultados testados; falta fechar a especificação do grid/alarmes e artefactos |
+| W3 | ✅ concluída localmente; `verify_python` verde para NB01–NB03 e NB05; `run_final` desativado; limiares de ausências são propostas por validar |
+| W4 | 🟡 parcial: seleção, sinais, replay, NB04 e contratos JSON; grelha bloqueada porque 100 injeções separadas ≥7 dias não cabem na janela |
 | W5 | ⬜ Entrega — por iniciar |
 
 ## Semana 2 - provas locais (2026-11-11)
@@ -51,12 +51,11 @@
 | Features e ausência de fuga | `.venv\Scripts\python.exe -m pytest -q tests/test_no_leakage.py` → `4 passed`; multiplicar o consumo desde d e seguintes por 10 não altera features anteriores. | ✅ |
 | Calendário | Teste carrega férias verificadas do CSV e feriados franceses; a associação de Sceaux à Zona C é inferida pela pertença à Académie de Versailles. | ✅ local, inferência documentada |
 | Contrato | Implementadas as 16 variáveis enumeradas em A.6 quando férias estão verificadas. A Bíblia diz 15, discrepância registada. Sem calendário verificado, `ferias_zonaC` é omitida (15 variáveis). | ✅ |
-| Detetor de ausências | `.venv\Scripts\python.exe -m pytest -q tests/test_ausencias.py` → `10 passed`; p95 da razão kWh/referência no episódio. Interpretação a reconfirmar contra o v4; números rotulados «(v4, a reconfirmar)». | ✅ sintético; v4 por confirmar |
-| Ausência sintética, ensaio e recall | Testes de `gerar_ausencia`, `ensaiar_injecao` e `recall_por_fracao`; noite própria projetada para 24h e leak pela taxa diária média. | ✅ adaptação diária, (v4, a reconfirmar) |
+| Detetor e gerador de ausências | `.venv\Scripts\python.exe -m pytest -q tests/test_ausencias.py` → `11 passed`; média/p95 da razão no episódio; noites dadoras normais em ±30 dias, fora de episódios, com leak conforme fórmula do grupo. | ✅ sintético; limiares propostos |
 | Ledger | Teste grava JSON com hash SHA-256 estável da configuração. Nenhum ledger de avaliação final foi criado. | ✅ função; final não executado |
-| NB05 e gate W3 | Git Bash `scripts/verify_python.sh` → `67 passed, 1 warning`; NB01, NB02, NB03 e NB05 executados; `verify_python: verificação concluída`. Lint: `Verificação de caminhos limpa.` | ✅ local |
+| NB05 e gate W3 | Git Bash `scripts/verify_python.sh` → `91 passed, 1 warning`; NB01–NB05 executados; `verify_python: verificação concluída`. Lint limpo. | ✅ local |
 
-O notebook v4 externo foi consultado como referência. A matriz minuto a minuto do v4 não cabe no contrato diário aprovado; o leak sintético é estimado com a taxa média diária e o início aleatório conserva a janela horária do v4. Não há resultados finais reconfirmados do v4: qualquer número correspondente é «(v4, a reconfirmar)». `ausencias.run_final` continua `false`.
+Os valores da secção `ausencias` da configuração são propostas a validar na afinação até 2007-10-31; não são herdados de artefactos prévios. `ausencias.run_final` continua `false`.
 
 ## Semana 4 — implementação parcial (2026-11-11)
 
@@ -65,12 +64,20 @@ O notebook v4 externo foi consultado como referência. A matriz minuto a minuto 
 | Seleção em Pipeline | `.venv\Scripts\python.exe -m pytest -q tests/test_cv.py` → `6 passed`; filtro, RFE e LassoCV; validação interna e externa temporal. | ✅ |
 | Estabilidade de seleção | Teste sintético garante frequência em ≥4/5 dobras e presença em ≥2 métodos. | ✅ |
 | ΔMAE das submedidas | Teste compara cinco dobras temporais com e sem cozinha, lavandaria e aquecimento. | ✅ |
-| Sinais ABC e ADWIN | `.venv\Scripts\python.exe -m pytest -q tests/test_drift.py` → `2 passed`; sinais diário/subdiário e mudança sintética detetada com River. API `update()`/`drift_detected` conferida na implementação oficial River. | ✅ componente; NB04 pendente |
+| Sinais ABC, z-score e ADWIN | `.venv\Scripts\python.exe -m pytest -q tests/test_drift.py` → `5 passed`; sinais diário/subdiário, z-score histórico e mudança sintética. | ✅ componente |
+| Replay e figura | `.venv\Scripts\python.exe -m pytest -q tests/test_stream.py tests/test_plots.py` → `14 passed`; dia completo de maior consumo, Welford/janela móvel de 60 minutos/EWMA. | ✅ |
+| NB01 e NB02 | `scripts/verify_python.sh` executou os notebooks; NB01 apresenta sumário hora × dia da semana com `n`; NB02 compara pico diário com mediana do mesmo dia da semana e faz drill-down horário/submedidas com hipóteses. | ✅ |
+| NB04 | `scripts/verify_python.sh` executou replay 60 min, sinais ABC e ADWIN diário/15 min. | ✅ parcial; alarmes de z-score finais aguardam grelha |
 | IO de resultados | `.venv\Scripts\python.exe -m pytest -q tests/test_resultados.py` → `1 passed`; round-trip JSON conserva os valores e hash de configuração. | ✅ |
-| Gate local de testes | `.venv\Scripts\python.exe -m pytest -q` → `74 passed, 1 warning`; Git Bash `scripts/lint_paths.sh` → caminhos limpos. | ✅ |
-| Cinco tipos de explicação, injeção de anomalias e grelha janela × limiar | Especificação proposta está pendente de resposta humana; não escolhidos limiares/janelas finais. | ⬜ |
-| Artefactos dashboard e NB04 | Ainda não implementados. | ⬜ |
-| Configuração W4 | `janela_dias=7` e `ewma_alpha=0.3` continuam valores iniciais; nenhuma alteração feita. | ❓ autorização necessária após prova |
+| Gate local de testes | Git Bash `scripts/verify_python.sh` → `91 passed, 1 warning`; NB01–NB05 executados; `verify_python: verificação concluída`; lint limpo. | ✅ |
+| Contratos JSON | `.venv\Scripts\python.exe -m pytest -q tests/test_artifacts.py` → `7 passed`; KPIs P1, previsto vs. real/erro por período P3 e n_alarmes P4 incluídos. | ✅ contrato; geração pendente |
+| Grelha de anomalias e alarmes | Janela: 547 dias; kWh/noite observados: 544; máximo a cada 7 dias: 79, pedido: 100. Aguardamos decisão para usar raw fora da janela ou alterar n/espaçamento. | ❌ bloqueado por incompatibilidade medida |
+| Artefactos finais dashboard | Geração depende da grelha de alarmes e da resolução da incompatibilidade. | ⬜ |
+| Configuração W4 | `janela_dias=7` e `ewma_alpha=0.3` mantidos; autorizado alterar depois de grelha medida e seleção objetiva. | 🟡 aguarda grelha |
+
+## Padrão observado para drill-down
+
+O NB02 escolhe dinamicamente o dia de maior consumo válido. Uma auditoria local mediu 2007-02-03 com 67.162 kWh, cobertura completa e submedida 3 de 17.834 kWh; o padrão é exploratório, e as hipóteses no notebook não atribuem causas.
 
 Contrato diário confirmado pelo utilizador: `kwh`, `cobertura`, `cozinha_kwh`, `lavandaria_kwh`, `aquecimento_kwh`, `noite_kwh`, `tensao_media`. `run_final` mantém-se `false`.
 
@@ -187,12 +194,12 @@ Python 3.11.9 no venv `.venv`; freeze integral registado em `requirements.txt` (
 
 - [x] URL UCI oficial responde HTTP 200; nome exacto e SHA-256 do raw conferidos na Maquina A.
 - [ ] Versões e hash nas duas máquinas.
-- [ ] Números v4 de ausências recalculados no NB05 (W3).
 - [x] Fontes oficiais para calendário escolar/localização; classificar o agregado em Zona C é inferência a partir de Sceaux/Versailles.
 - [ ] Nomes das páginas do dashboard e rubrica da tarefa (CP1).
 - [ ] Docente aceita anexo fora da janela e `data/raw` no ZIP (CP2).
 - [ ] H1–H3 e limiares fixados por ambos antes de `RUN_FINAL`.
 - [ ] `janela_dias` e `ewma_alpha` escolhidos em W4 e registados na config.
+- [ ] Resolver a incompatibilidade medida entre 100 anomalias espaçadas ≥7 dias e a janela fixa de 547 dias.
 
 ## Registo de IA
 

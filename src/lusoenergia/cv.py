@@ -47,6 +47,27 @@ def avaliar_tss(X: pd.DataFrame, y: pd.Series, cfg: dict,
     return pd.DataFrame(resultados)
 
 
+def prever_tss(X: pd.DataFrame, y: pd.Series, cfg: dict,
+               metodo: str, k: int) -> pd.DataFrame:
+    """Gera previsões fora da amostra por dobra para gráfico previsto/real."""
+    validas = X.notna().all(axis=1) & y.notna()
+    Xv, yv = X.loc[validas], y.loc[validas]
+    cv = TimeSeriesSplit(n_splits=cfg["previsao"]["n_splits"],
+                         gap=cfg["previsao"]["gap"])
+    linhas = []
+    for dobra, (treino, teste) in enumerate(cv.split(Xv), start=1):
+        modelo = make_pipeline(metodo, min(k, X.shape[1]),
+                               cfg["previsao"]["n_splits"])
+        modelo.fit(Xv.iloc[treino], yv.iloc[treino])
+        for data, real, previsto in zip(yv.index[teste], yv.iloc[teste],
+                                        modelo.predict(Xv.iloc[teste])):
+            baseline = y.shift(cfg["previsao"]["baseline_lag"]).loc[data]
+            linhas.append({"data": data, "real": float(real),
+                           "previsto": float(previsto), "baseline": float(baseline),
+                           "dobra": dobra})
+    return pd.DataFrame(linhas)
+
+
 def selecoes_tss(X: pd.DataFrame, y: pd.Series, cfg: dict,
                  metodos: tuple[str, ...], k: int) -> pd.DataFrame:
     """Regista variáveis escolhidas por método e dobra temporal, sem fuga."""
