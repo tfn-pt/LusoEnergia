@@ -2,6 +2,7 @@
 import numpy as np
 import pandas as pd
 from sklearn.pipeline import Pipeline
+from sklearn.model_selection import TimeSeriesSplit
 from lusoenergia.cv import make_pipeline, avaliar_tss, selecoes_tss, estabilidade
 
 
@@ -28,6 +29,8 @@ def test_make_pipeline_tem_filter_rfe_e_lasso_dentro_do_pipeline():
         assert isinstance(pipeline, Pipeline)
         assert "selection" in pipeline.named_steps
         assert pipeline.predict(X.iloc[40:]).shape == (20,)
+        if metodo == "lasso":
+            assert isinstance(pipeline.named_steps["selection"].estimator.cv, TimeSeriesSplit)
 
 
 def test_avaliar_tss_compara_modelo_e_baseline_em_cinco_dobras():

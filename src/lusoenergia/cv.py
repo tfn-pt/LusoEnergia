@@ -9,13 +9,13 @@ import numpy as np
 import pandas as pd
 
 
-def make_pipeline(metodo: str, k: int) -> Pipeline:
+def make_pipeline(metodo: str, k: int, n_splits: int = 5) -> Pipeline:
     """Cria escala, selecção univariada e regressão dentro de um Pipeline."""
     if k < 1:
         raise ValueError("k tem de ser positivo.")
     seletores = {"filter": SelectKBest(score_func=f_regression, k=k),
                  "rfe": RFE(estimator=Ridge(), n_features_to_select=k),
-                 "lasso": SelectFromModel(LassoCV(cv=5, max_iter=10000),
+                 "lasso": SelectFromModel(LassoCV(cv=TimeSeriesSplit(n_splits=n_splits), max_iter=10000),
                                             threshold=-np.inf, max_features=k)}
     if metodo not in seletores:
         raise ValueError("metodo tem de ser 'filter', 'rfe' ou 'lasso'.")
@@ -34,7 +34,8 @@ def avaliar_tss(X: pd.DataFrame, y: pd.Series, cfg: dict,
     for dobra, (treino, teste) in enumerate(cv.split(X_valido), start=1):
         x_treino, x_teste = X_valido.iloc[treino], X_valido.iloc[teste]
         y_treino, y_teste = y_valido.iloc[treino], y_valido.iloc[teste]
-        modelo = make_pipeline(metodo, min(k, X.shape[1])).fit(x_treino, y_treino)
+        modelo = make_pipeline(metodo, min(k, X.shape[1]),
+                               cfg["previsao"]["n_splits"]).fit(x_treino, y_treino)
         baseline = y.shift(cfg["previsao"]["baseline_lag"]).reindex(y_teste.index)
         escala = np.abs(np.diff(y_treino)).mean()
         for nome, previsto in [(f"ridge_{metodo}", modelo.predict(x_teste)),
@@ -56,7 +57,8 @@ def selecoes_tss(X: pd.DataFrame, y: pd.Series, cfg: dict,
     linhas = []
     for dobra, (treino, _) in enumerate(cv.split(Xv), start=1):
         for metodo in metodos:
-            modelo = make_pipeline(metodo, min(k, X.shape[1])).fit(
+            modelo = make_pipeline(metodo, min(k, X.shape[1]),
+                                   cfg["previsao"]["n_splits"]).fit(
                 Xv.iloc[treino], yv.iloc[treino])
             selecionadas = modelo.named_steps["selection"].get_support()
             linhas.extend({"variavel": nome, "dobra": dobra, "metodo": metodo,
