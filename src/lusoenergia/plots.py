@@ -32,3 +32,13 @@ def figura_perfil_diario(perfil, saida: str | Path) -> Path:
     ax.bar(perfil.index, perfil["kwh"], color="#2878b5")
     ax.set(xlabel="Hora do dia", ylabel="Energia média (kWh)", ylim=(0, None))
     return finalize_fig(fig, "Perfil médio diário", "UCI Household Power", saida)
+
+
+def figura_perfil_semanal(perfil, saida: str | Path) -> Path:
+    """Desenha o perfil médio por dia da semana com eixo iniciado em zero."""
+    nomes = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]
+    fig, ax = plt.subplots(figsize=(8, 4))
+    ax.bar(range(len(perfil)), perfil["kwh"], color="#54a24b")
+    ax.set(xticks=range(len(perfil)), xticklabels=nomes[:len(perfil)],
+           ylabel="Energia média diária (kWh)", ylim=(0, None))
+    return finalize_fig(fig, "Perfil médio semanal", "UCI Household Power", saida)

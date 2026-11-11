@@ -3,7 +3,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
-from lusoenergia.plots import finalize_fig, heatmap_missing, figura_perfil_diario
+from lusoenergia.plots import (finalize_fig, heatmap_missing, figura_perfil_diario,
+                               figura_perfil_semanal)
 
 
 def test_finalize_fig_grava_com_titulo_e_fonte(tmp_path):
@@ -27,3 +28,9 @@ def test_figura_perfil_diario_grava(tmp_path):
     """Grava o perfil horário com eixo de energia iniciado em zero."""
     perfil = pd.DataFrame({"kwh": [0.1, 0.2]}, index=[0, 1])
     assert figura_perfil_diario(perfil, tmp_path / "perfil.png").exists()
+
+
+def test_figura_perfil_semanal_grava(tmp_path):
+    """Grava o perfil semanal com sete dias e escala honesta."""
+    perfil = pd.DataFrame({"kwh": [1.0] * 7}, index=range(7))
+    assert figura_perfil_semanal(perfil, tmp_path / "semanal.png").exists()
