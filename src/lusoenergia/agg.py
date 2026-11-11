@@ -19,3 +19,9 @@ def diario(df: pd.DataFrame, min_cobertura: float = 0.8) -> pd.DataFrame:
     resultado = energia(df, "D")
     resultado.loc[resultado["cobertura"] < min_cobertura, "kwh"] = float("nan")
     return resultado
+
+
+def perfil_diario(df: pd.DataFrame) -> pd.DataFrame:
+    """Calcula consumo horário médio ao longo dos dias observados."""
+    horario = energia(df, "h")
+    return horario.assign(hora=horario.index.hour).groupby("hora").mean()

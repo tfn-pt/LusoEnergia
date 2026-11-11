@@ -1,7 +1,7 @@
 """Testes de agregação sintética de consumo."""
 import numpy as np
 import pandas as pd
-from lusoenergia.agg import energia, diario
+from lusoenergia.agg import energia, diario, perfil_diario
 
 
 def test_energia_dia_de_60_watts():
@@ -21,3 +21,13 @@ def test_diario_mascara_dia_com_70_por_cento_de_cobertura():
     resultado = diario(pd.DataFrame({"Global_active_power": valores}, index=idx), 0.8)
     assert resultado.iloc[0]["cobertura"] == 0.7
     assert pd.isna(resultado.iloc[0]["kwh"])
+
+
+def test_perfil_diario_mantem_24_horas():
+    """Calcula uma média por hora com cobertura completa."""
+    idx = pd.date_range("2007-02-01", periods=2880, freq="min")
+    df = pd.DataFrame({"Global_active_power": np.full(2880, 0.06)}, index=idx)
+    perfil = perfil_diario(df)
+    assert len(perfil) == 24
+    assert np.allclose(perfil["kwh"], 0.06)
+    assert np.allclose(perfil["cobertura"], 1.0)
