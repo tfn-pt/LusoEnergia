@@ -33,6 +33,11 @@ def consultar_falhas_dia(df: pd.DataFrame, dia: str) -> pd.DataFrame:
     return lacunas.loc[(inicio.dt.date <= alvo) & (fim.dt.date >= alvo)].reset_index(drop=True)
 
 
+def consultar_falhas_referencia(df: pd.DataFrame) -> pd.DataFrame:
+    """Consulta as falhas da data de referência especificada no plano W1."""
+    return consultar_falhas_dia(df, "2007-04-28")
+
+
 def analisar_mascara_falhas(df: pd.DataFrame) -> dict:
     """Compara a máscara de missing com calendário e valores vizinhos observados."""
     alvo = df["Global_active_power"].isna()

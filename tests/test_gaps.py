@@ -2,7 +2,7 @@
 import pandas as pd
 from lusoenergia.quality import (gap_runs, classificar_lacunas, janela_medidas,
                                 missing_por_dia, consultar_falhas_dia)
-from lusoenergia.quality import analisar_mascara_falhas
+from lusoenergia.quality import analisar_mascara_falhas, consultar_falhas_referencia
 import lusoenergia.quality as modulo_quality
 
 
@@ -74,3 +74,10 @@ def test_analisar_mascara_compara_calendario_e_nivel_previo():
     res = analisar_mascara_falhas(df)
     assert res["missing_por_hora_pct"][2] == 100.0
     assert res["media_previa_missing"] == 2.0
+
+
+def test_consultar_falhas_referencia_28_abril():
+    """A consulta de referência encontra lacunas no dia indicado pelo plano."""
+    idx = pd.date_range("2007-04-28", periods=4, freq="min")
+    df = pd.DataFrame({"Global_active_power": [1.0, float('nan'), 1.0, 1.0]}, index=idx)
+    assert consultar_falhas_referencia(df)["duracao_min"].tolist() == [1]
