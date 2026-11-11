@@ -77,3 +77,27 @@ def estabilidade(selecoes: pd.DataFrame, cfg: dict) -> pd.DataFrame:
                             zip(saida["variavel"], saida["metodo"])]
     saida["escolhida"] = saida["variavel"].map(estaveis).fillna(0).ge(2)
     return saida
+
+
+def delta_mae_submedicoes(X: pd.DataFrame, y: pd.Series, cfg: dict,
+                          metodo: str, k: int) -> pd.DataFrame:
+    """Compara MAE por dobra com e sem as três submedidas defasadas."""
+    remover = [c for c in ("cozinha_lag1", "lavandaria_lag1", "aquecimento_lag1")
+               if c in X.columns]
+    if len(remover) != 3:
+        raise ValueError("X tem de conter as três submedidas defasadas.")
+    validas = X.notna().all(axis=1) & y.notna()
+    Xv, yv = X.loc[validas], y.loc[validas]
+    cv = TimeSeriesSplit(n_splits=cfg["previsao"]["n_splits"],
+                         gap=cfg["previsao"]["gap"])
+    linhas = []
+    for dobra, (treino, teste) in enumerate(cv.split(Xv), start=1):
+        maes = []
+        for dados in (Xv, Xv.drop(columns=remover)):
+            modelo = make_pipeline(metodo, min(k, dados.shape[1]),
+                                   cfg["previsao"]["n_splits"])
+            modelo.fit(dados.iloc[treino], yv.iloc[treino])
+            maes.append(mean_absolute_error(yv.iloc[teste], modelo.predict(dados.iloc[teste])))
+        linhas.append({"dobra": dobra, "mae_com": maes[0], "mae_sem": maes[1],
+                       "delta_mae": maes[1] - maes[0]})
+    return pd.DataFrame(linhas)

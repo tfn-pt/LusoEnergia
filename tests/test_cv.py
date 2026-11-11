@@ -3,7 +3,8 @@ import numpy as np
 import pandas as pd
 from sklearn.pipeline import Pipeline
 from sklearn.model_selection import TimeSeriesSplit
-from lusoenergia.cv import make_pipeline, avaliar_tss, selecoes_tss, estabilidade
+from lusoenergia.cv import (make_pipeline, avaliar_tss, selecoes_tss,
+                            estabilidade, delta_mae_submedicoes)
 
 
 def test_make_pipeline_ajusta_transformacoes_e_modelo():
@@ -71,3 +72,17 @@ def test_estabilidade_requer_quatro_dobras_em_dois_metodos():
     resultado = estabilidade(pd.DataFrame(linhas), cfg)
     assert resultado.loc[resultado.variavel == "a", "escolhida"].all()
     assert not resultado.loc[resultado.variavel == "b", "escolhida"].any()
+
+
+def test_delta_mae_compara_com_e_sem_tres_submedidas():
+    """Calcula a diferença de MAE em cinco dobras temporais idênticas."""
+    rng = np.random.default_rng(107742)
+    idx = pd.date_range("2007-02-01", periods=60, freq="D")
+    X = pd.DataFrame(rng.normal(size=(60, 5)), index=idx,
+                     columns=["lag1", "cozinha_lag1", "lavandaria_lag1",
+                              "aquecimento_lag1", "mes_sin"])
+    y = X["cozinha_lag1"] * 3 + rng.normal(size=60) * 0.1
+    cfg = {"previsao": {"n_splits": 5, "gap": 0}}
+    resultado = delta_mae_submedicoes(X, y, cfg, "filter", 3)
+    assert len(resultado) == 5
+    assert np.isfinite(resultado["delta_mae"]).all()
