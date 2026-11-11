@@ -26,3 +26,11 @@ def pivot_dia_hora(df: pd.DataFrame, coluna: str = "Global_active_power") -> pd.
     dias = df.index.normalize()
     horas = df.index.hour
     return df[coluna].groupby([dias, horas]).mean().unstack()
+
+
+def tabela_outliers(serie: pd.Series) -> pd.DataFrame:
+    """Lista valores extremos e uma hipótese de investigação, sem os remover."""
+    flags = iqr_flags(serie) | z_robusto(serie).abs().gt(3.5)
+    tabela = serie.loc[flags].rename("valor").to_frame()
+    tabela["hipotese"] = "extremo estatístico; investigar contexto, não eliminar"
+    return tabela.reset_index(names="data")

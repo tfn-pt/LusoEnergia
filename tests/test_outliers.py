@@ -1,6 +1,6 @@
 """Testes de sinalização sem remoção de valores."""
 import pandas as pd
-from lusoenergia.outliers import iqr_flags, z_robusto, pivot_dia_hora
+from lusoenergia.outliers import iqr_flags, z_robusto, pivot_dia_hora, tabela_outliers
 
 
 def test_iqr_flags_sinaliza_sem_alterar_serie():
@@ -34,3 +34,12 @@ def test_pivot_dia_hora_preserva_dias_e_horas():
     pivot = pivot_dia_hora(df)
     assert pivot.shape == (2, 24)
     assert pivot.iloc[1, 0] == 24
+
+
+def test_tabela_outliers_mantem_valor_e_hipotese():
+    """Devolve data, valor e motivo de investigação sem filtrar a origem."""
+    idx = pd.date_range("2007-02-01", periods=6, freq="D")
+    serie = pd.Series([1, 2, 2, 3, 4, 100], index=idx, dtype="float64")
+    tabela = tabela_outliers(serie)
+    assert list(tabela.columns) == ["data", "valor", "hipotese"]
+    assert tabela.iloc[0]["valor"] == 100
