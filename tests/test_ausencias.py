@@ -46,6 +46,7 @@ def test_detetar_episodios_com_limites_configurados():
     assert len(episodios) == 1
     assert episodios.iloc[0]["n_dias"] == 3
     assert episodios.iloc[0]["inicio"] == idx[50]
+    assert np.isclose(episodios.iloc[0]["fracao_media_episodio"], 0.5)
     assert np.isclose(episodios.iloc[0]["fracao_p95_episodio"], 0.5)
 
 
@@ -59,15 +60,30 @@ def test_detetar_usa_p95_da_razao_no_episodio():
     assert detetar_episodios(diario, cfg).empty
 
 
-def test_gerar_ausencia_copia_noite_e_usa_leak_medio():
-    """Projeta a noite própria para o dia e adiciona a taxa média do leak."""
-    idx = pd.date_range("2007-02-01", periods=5, freq="D")
-    diario = pd.DataFrame({"kwh": [48.0] * 5, "noite_kwh": [6.0] * 5}, index=idx)
+def test_detetar_inclui_dia_tolerado_na_media_e_p95_do_episodio():
+    """Inclui um dia ponteado no resumo quando baixa atividade recomeça."""
+    idx = pd.date_range("2007-02-01", periods=101, freq="D")
+    diario = pd.DataFrame({"kwh": [10.0] * 101}, index=idx)
+    diario.loc[idx[[50, 51, 53, 54]], "kwh"] = [5.0, 5.0, 7.0, 5.0]
+    cfg = {"ausencias": {"razao_media_max": 0.7, "p95_max": 0.6,
+                         "n_min_dias": 3, "tolerancia_dias": 1}}
+    assert detetar_episodios(diario, cfg).empty
+
+
+def test_gerar_ausencia_escolhe_dadores_normais_em_raio_de_trinta_dias():
+    """Usa noite aleatória de outro dia normal e aplica o leak configurado."""
+    idx = pd.date_range("2007-02-01", periods=121, freq="D")
+    diario = pd.DataFrame({"kwh": 48.0, "noite_kwh": 9.0}, index=idx)
+    diario.loc[idx[60:63], "noite_kwh"] = 6.0
+    diario.loc[idx[30:33], "kwh"] = 5.0
+    original = diario.copy()
     rng = np.random.default_rng(107742)
-    saida = gerar_ausencia(diario, idx[1], 2, 60, rng)
-    assert np.allclose(saida.loc[idx[1:3], "kwh"], 25.0)
-    assert np.allclose(diario["kwh"], 48.0)
-    assert 480 <= saida.attrs["leak_inicio_minuto"] < 1140
+    saida = gerar_ausencia(diario, idx[60], 3, 60, rng)
+    assert np.allclose(saida.loc[idx[60:63], "kwh"], 37.0)
+    pd.testing.assert_frame_equal(diario, original)
+    assert all(dador not in idx[60:63] and abs((dador - idx[60]).days) <= 30
+               for dador in saida.attrs["dias_doadores"])
+    assert all(dador not in idx[30:33] for dador in saida.attrs["dias_doadores"])
 
 
 def test_recall_por_fracao_resume_sucessos_e_wilson():

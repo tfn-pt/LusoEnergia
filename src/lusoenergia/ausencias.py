@@ -27,58 +27,84 @@ def referencia_normal(diario: pd.DataFrame) -> pd.DataFrame:
 
 
 def detetar_episodios(diario: pd.DataFrame, cfg: dict) -> pd.DataFrame:
-    """Detecta episódios; p95 da razão a reconfirmar contra o v4."""
+    """Deteta episódios pela média e p95 da razão kWh/referência."""
     ref = referencia_normal(diario)
     ratio_media = diario["kwh"].div(ref["ref_kwh"])
     aus = cfg["ausencias"]
     candidato = ratio_media.le(aus["razao_media_max"])
-    episodios, inicio, ultimo, contagem, ratios = [], None, None, 0, []
+    episodios, inicio, ultimo, contagem, ratios, pendentes = [], None, None, 0, [], []
     tolerancia = aus["tolerancia_dias"] + 1
     for data, baixo in candidato.items():
-        separar = inicio is not None and (data - ultimo).days > tolerancia
-        if separar:
-            _guardar_episodio(episodios, inicio, ultimo, contagem, ratios, aus)
-            inicio, ultimo, contagem, ratios = None, None, 0, []
         if baixo:
+            separar = inicio is not None and (data - ultimo).days > tolerancia
+            if separar:
+                _guardar_episodio(episodios, inicio, ultimo, contagem, ratios, aus)
+                inicio, ultimo, contagem, ratios, pendentes = None, None, 0, [], []
+            elif inicio is not None:
+                ratios.extend(pendentes)
+                pendentes = []
             inicio = data if inicio is None else inicio
             ultimo, contagem = data, contagem + 1
             ratios.append(float(ratio_media.loc[data]))
+        elif inicio is not None:
+            pendentes.append(float(ratio_media.loc[data]))
+            if (data - ultimo).days > tolerancia:
+                _guardar_episodio(episodios, inicio, ultimo, contagem, ratios, aus)
+                inicio, ultimo, contagem, ratios, pendentes = None, None, 0, [], []
     if inicio is not None and contagem >= aus["n_min_dias"]:
         _guardar_episodio(episodios, inicio, ultimo, contagem, ratios, aus)
     return pd.DataFrame(episodios, columns=["inicio", "fim", "n_dias",
-                                           "fracao_media_min", "fracao_p95_episodio"])
+                                           "fracao_media_episodio", "fracao_p95_episodio"])
 
 
 def _guardar_episodio(said, inicio, fim, n_dias, razoes, cfg):
-    """Regista p95 da razão; interpretação a reconfirmar contra o v4."""
+    """Regista média e p95 da razão se ambos respeitam a configuração."""
     if n_dias < cfg["n_min_dias"]:
         return
+    media = float(pd.Series(razoes).mean())
     p95 = float(pd.Series(razoes).quantile(0.95))
-    if p95 <= cfg["p95_max"]:
+    if media <= cfg["razao_media_max"] and p95 <= cfg["p95_max"]:
         said.append({"inicio": inicio, "fim": fim, "n_dias": n_dias,
-                     "fracao_media_min": float(min(razoes)),
+                     "fracao_media_episodio": media,
                      "fracao_p95_episodio": p95})
+
+
+def _dias_normais(diario, cfg):
+    """Exclui dias inv?lidos e epis?dios detetados do conjunto dador."""
+    validos = diario["kwh"].notna() & diario["noite_kwh"].notna()
+    if "cobertura" in diario:
+        validos &= diario["cobertura"].ge(cfg["qualidade"]["cobertura_diaria_min"])
+    for episodio in detetar_episodios(diario, cfg).itertuples(index=False):
+        validos.loc[episodio.inicio:episodio.fim] = False
+    return diario.index[validos]
 
 
 def gerar_ausencia(diario: pd.DataFrame, inicio, L: int, leak_min: int,
                    rng) -> pd.DataFrame:
-    """Gera consumo diário sintético pela noite própria e leak médio aproximado.
-
-    O v4 repete o perfil minuto a minuto; com o contrato agregado, o leak usa
-    a taxa média diária. A interpretação é «(v4, a reconfirmar)».
-    """
-    if L < 1 or leak_min < 0 or leak_min >= 720:
-        raise ValueError("L tem de ser positivo e leak_min tem de pertencer a [0, 720).")
+    """Gera aus?ncia com noite dadora normal escolhida em ?30 dias."""
+    from lusoenergia.config import carregar_config
+    cfg = carregar_config()
+    if L < 1 or leak_min < 0 or leak_min > 1440:
+        raise ValueError("L tem de ser positivo e leak_min tem de pertencer a [0, 1440].")
     inicio = pd.Timestamp(inicio).normalize()
     datas = pd.date_range(inicio, periods=L, freq="D")
     if not datas.isin(diario.index).all():
-        raise ValueError("O intervalo sintético tem de existir no diário.")
-    saida = diario.copy()
-    amostra = diario.loc[datas]
-    taxa_noite = amostra["noite_kwh"].div(360)
-    taxa_dia = amostra["kwh"].div(1440)
-    saida.loc[datas, "kwh"] = (taxa_noite * 1440 + leak_min * (taxa_dia - taxa_noite)).clip(lower=0)
-    saida.attrs["leak_inicio_minuto"] = int(rng.integers(480, 1200 - leak_min))
+        raise ValueError("O intervalo sint?tico tem de existir no di?rio.")
+    if diario.loc[datas, ["kwh", "noite_kwh"]].isna().any().any():
+        raise ValueError("Os dias a substituir t?m de ter consumo e noite observados.")
+    normais = _dias_normais(diario, cfg)
+    saida, doadores = diario.copy(), []
+    for data in datas:
+        candidatos = normais[(normais >= data - pd.Timedelta(days=30)) &
+                             (normais <= data + pd.Timedelta(days=30)) & ~normais.isin(datas)]
+        if candidatos.empty:
+            raise ValueError(f"Sem dia normal dador em ?30 dias de {data.date()}.")
+        dador = pd.Timestamp(rng.choice(candidatos.to_numpy()))
+        doadores.append(dador)
+        excedente = max(float(diario.loc[data, "kwh"] - 4 * diario.loc[data, "noite_kwh"]), 0)
+        saida.loc[data, "kwh"] = (4 * diario.loc[dador, "noite_kwh"] +
+                                   excedente * leak_min / 1440)
+    saida.attrs["dias_doadores"] = doadores
     return saida
 
 
