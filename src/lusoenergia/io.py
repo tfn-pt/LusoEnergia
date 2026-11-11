@@ -52,30 +52,32 @@ def ensure_raw(cfg: dict) -> Path:
 
 
 def validar_dados(df: pd.DataFrame, cfg: dict) -> None:
-    """Aplica os 7 asserts do contrato de dados da Bíblia."""
-    cols_esp = [
-        "Global_active_power", "Global_reactive_power", "Voltage",
-        "Global_intensity", "Sub_metering_1", "Sub_metering_2", "Sub_metering_3"
-    ]
-    assert all(c in df.columns for c in cols_esp), "Colunas em falta."
-    assert all(df[c].dtype == "float64" for c in cols_esp), "Colunas não são float64."
-
-    assert isinstance(df.index, pd.DatetimeIndex), "Índice tem de ser DatetimeIndex."
-    assert df.index.is_monotonic_increasing, "Índice temporal não é monótono crescente."
+    """Verifica o contrato estrutural, temporal e de valores do carregador."""
+    colunas = ["Global_active_power", "Global_reactive_power", "Voltage",
+               "Global_intensity", "Sub_metering_1", "Sub_metering_2", "Sub_metering_3"]
+    assert list(df.columns) == colunas, "Nomes ou ordem das colunas inesperados."
+    assert isinstance(df.index, pd.DatetimeIndex), "?ndice tem de ser DatetimeIndex."
+    assert df.index.is_monotonic_increasing, "?ndice temporal n?o ? mon?tono crescente."
     assert df.index.is_unique, "Existem timestamps duplicados."
-
+    assert all(df[c].dtype == "float64" for c in colunas), "Colunas n?o s?o float64."
     assert (df.dropna() >= 0).all().all(), "Valores negativos detetados."
-    v_valida = df["Voltage"].dropna()
-    assert (v_valida >= 0).all() and (v_valida <= 300).all(), "Voltage fora de [0, 300]."
-
+    tensao = df["Voltage"].dropna()
+    assert tensao.between(0, 300).all(), "Voltage fora de [0, 300]."
     diffs = df.index.to_series().diff().dropna()
     if not diffs.empty:
-        assert diffs.min() >= pd.Timedelta(seconds=60), "Frequência menor que 60s."
-
+        assert diffs.min() == pd.Timedelta(seconds=60), "Frequ?ncia observada sem passo de 60s."
     inicio = pd.Timestamp(cfg["janela"]["inicio"])
     fim = pd.Timestamp(cfg["janela"]["fim_exclusivo"])
     assert df.index.min() >= inicio and df.index.max() < fim, "Timestamps fora da janela."
-
+    minutos = int((fim - inicio).total_seconds() / 60)
+    ausentes = minutos - len(df)
+    assert ausentes >= 0 and len(df) == minutos - ausentes, "Contagem imposs?vel para a janela."
+    if len(df) and df.index.min() == inicio and df.index.max() == fim - pd.Timedelta(minutes=1):
+        import json
+        caminho = raiz_do_repo() / "results" / "janela_medidas.json"
+        if caminho.exists():
+            medidas = json.loads(caminho.read_text(encoding="utf-8"))
+            assert len(df) == medidas["n_linhas"], "Contagem diverge de janela_medidas.json."
 
 def carregar_dados(cfg: dict, usar_cache: bool = True) -> pd.DataFrame:
     """Lê, tipa, filtra na janela e devolve DataFrame minute-level."""

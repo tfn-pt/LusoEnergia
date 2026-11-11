@@ -48,6 +48,91 @@ def test_ensure_raw_falha_quando_hash_nao_confere(tmp_path, monkeypatch):
         ensure_raw({"dados": {"raw_ficheiro": "data/raw/household_power_consumption.txt"}})
 
 
+COLUNAS = ["Global_active_power", "Global_reactive_power", "Voltage", "Global_intensity",
+           "Sub_metering_1", "Sub_metering_2", "Sub_metering_3"]
+
+
+def quadro(indice, valores=None, colunas=None):
+    """Cria medições sintéticas para validar os contratos do carregador."""
+    dados = valores or {c: [1.0] * len(indice) for c in COLUNAS}
+    return pd.DataFrame(dados, index=indice, columns=colunas or COLUNAS, dtype="float64")
+
+
+def config_janela(inicio="2007-02-01", fim="2007-02-02"):
+    """Cria configuração de janela curta para testes isolados."""
+    return {"janela": {"inicio": inicio, "fim_exclusivo": fim}}
+
+
+def test_validar_colunas_exactas():
+    """Rejeita colunas em falta ou extra."""
+    df = quadro(pd.date_range("2007-02-01", periods=2, freq="min"), colunas=COLUNAS[:-1])
+    with pytest.raises(AssertionError, match="colunas"):
+        validar_dados(df, config_janela())
+
+
+def test_validar_indice_temporal_unico_e_ordenado():
+    """Rejeita timestamps duplicados e ordem temporal incorrecta."""
+    idx = pd.DatetimeIndex(["2007-02-01 00:01", "2007-02-01 00:00"])
+    with pytest.raises(AssertionError):
+        validar_dados(quadro(idx), config_janela())
+
+
+def test_validar_tipos_float64():
+    """Rejeita coluna de medida com tipo não numérico float64."""
+    df = quadro(pd.date_range("2007-02-01", periods=2, freq="min"))
+    df["Voltage"] = df["Voltage"].astype("float32")
+    with pytest.raises(AssertionError, match="float64"):
+        validar_dados(df, config_janela())
+
+
+def test_validar_valores_nao_negativos():
+    """Rejeita valores negativos nas medidas."""
+    df = quadro(pd.date_range("2007-02-01", periods=2, freq="min"))
+    df.iloc[0, 0] = -1
+    with pytest.raises(AssertionError, match="negativos"):
+        validar_dados(df, config_janela())
+
+
+def test_validar_passo_minimo_de_um_minuto():
+    """Rejeita uma cadência que não contém o passo de um minuto."""
+    idx = pd.DatetimeIndex(["2007-02-01 00:00", "2007-02-01 00:02"])
+    with pytest.raises(AssertionError, match="60s"):
+        validar_dados(quadro(idx), config_janela())
+
+
+def test_validar_limites_da_janela():
+    """Rejeita leituras anteriores ao início da janela."""
+    idx = pd.date_range("2007-01-31 23:59", periods=2, freq="min")
+    with pytest.raises(AssertionError, match="janela"):
+        validar_dados(quadro(idx), config_janela())
+
+
+def test_validar_contagem_igual_ao_json(tmp_path, monkeypatch):
+    """Compara a contagem da janela completa com o registo de medidas."""
+    import json
+    idx = pd.date_range("2007-02-01", "2007-02-01 23:59", freq="min")
+    df = quadro(idx)
+    (tmp_path / "results").mkdir()
+    (tmp_path / "results/janela_medidas.json").write_text(json.dumps({"n_linhas": 1439}))
+    monkeypatch.setattr(modulo_io, "raiz_do_repo", lambda: tmp_path)
+    with pytest.raises(AssertionError, match="janela_medidas"):
+        validar_dados(df, config_janela())
+
+
+def test_validar_frequencia_de_um_minuto():
+    """Aceita timestamps com passo de exactamente um minuto."""
+    idx = pd.date_range("2007-02-01", periods=2, freq="min")
+    validar_dados(quadro(idx), config_janela())
+
+
+def test_validar_voltagem_ate_300():
+    """Rejeita tensão superior a 300 V."""
+    df = quadro(pd.date_range("2007-02-01", periods=2, freq="min"))
+    df.loc[:, "Voltage"] = 301.0
+    with pytest.raises(AssertionError, match="Voltage"):
+        validar_dados(df, config_janela())
+
+
 def test_validar_dados_sucesso():
     idx = pd.date_range("2007-02-01 00:00:00", periods=5, freq="min")
     df = pd.DataFrame({
