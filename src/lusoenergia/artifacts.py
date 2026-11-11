@@ -1,6 +1,12 @@
 """Contratos e geração dos JSON pré-calculados do dashboard."""
 import re
+import hashlib
+import json
+import math
 from numbers import Real
+from pathlib import Path
+import numpy as np
+import pandas as pd
 
 CONTRATOS = {
     "p1_qualidade": {"missing_por_dia", "lacunas", "kpis"},
@@ -61,3 +67,202 @@ def _validar_contagens(linhas):
             raise ValueError("n_alarmes deve identificar janela, limiar e contagem.")
         if not all(isinstance(linha[k], Real) for k in ("janela", "limiar", "n")):
             raise ValueError("janela, limiar e n têm de ser numéricos.")
+
+
+def _jsonavel(valor):
+    """Converte valores pandas/NumPy para tipos nativos do JSON."""
+    if isinstance(valor, dict):
+        return {str(k): _jsonavel(v) for k, v in valor.items()}
+    if isinstance(valor, (list, tuple)):
+        return [_jsonavel(v) for v in valor]
+    if pd.isna(valor):
+        return None
+    if isinstance(valor, Real) and not math.isfinite(float(valor)):
+        return None
+    if hasattr(valor, "isoformat"):
+        return valor.isoformat()
+    if hasattr(valor, "item"):
+        return valor.item()
+    return valor
+
+
+def _hash_config(cfg):
+    """Calcula hash estável do YAML já carregado como dicionário."""
+    texto = json.dumps(cfg, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(texto.encode("utf-8")).hexdigest()
+
+
+def _envelope(nome, dados, config_hash):
+    """Monta e valida o envelope versionado de um artefacto."""
+    artefacto = {"versao": 1, "config_hash": config_hash,
+                 "dados": _jsonavel(dados)}
+    validar_artefacto(nome, artefacto)
+    return artefacto
+
+
+def _gravar_artefacto(pasta, nome, dados, config_hash):
+    """Grava JSON validado e recusa artefactos acima de dois MB."""
+    artefacto = _envelope(nome, dados, config_hash)
+    caminho = Path(pasta) / f"{nome}.json"
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    conteudo = json.dumps(artefacto, ensure_ascii=False, separators=(",", ":"))
+    if len(conteudo.encode("utf-8")) >= 2_000_000:
+        raise ValueError(f"{nome}.json excede o limite de 2 MB.")
+    caminho.write_text(conteudo, encoding="utf-8")
+    return caminho
+
+
+def _dados_p1(df, diario, cfg):
+    """Produz missing, lacunas e indicadores de qualidade da página 1."""
+    from lusoenergia.quality import missing_por_dia, gap_runs, classificar_lacunas
+    missing = missing_por_dia(df).reset_index(names="data")
+    gaps = classificar_lacunas(gap_runs(df["Global_active_power"]), cfg)
+    gaps = gaps.rename(columns={"duracao_min": "min"})
+    sem_leituras = df["Global_active_power"].resample("D").count().eq(0).sum()
+    kpis = {"consumo_medio_diario": diario.kwh.mean(),
+            "missing_pct": df.isna().to_numpy().mean() * 100,
+            "dias_sem_leituras": int(sem_leituras)}
+    return {"missing_por_dia": missing.to_dict("records"),
+            "lacunas": gaps[["inicio", "fim", "min", "escalao"]].to_dict("records"),
+            "kpis": kpis}
+
+
+def _dados_p2(df, cfg):
+    """Produz perfis diários/semanais e coordenadas PCA da página 2."""
+    from lusoenergia.agg import perfil_diario, perfil_semanal
+    from lusoenergia.pca_tsne import matriz_perfis, pca
+    perfis = matriz_perfis(df, cfg["qualidade"]["cobertura_diaria_min"])
+    modelo = pca(perfis)
+    scores = modelo["scores"].reset_index(names="data")
+    scores["grupo"] = np.where(scores.data.dt.dayofweek >= 5, "fim_de_semana", "dia_util")
+    min_cov = cfg["qualidade"]["cobertura_diaria_min"]
+    falha = cfg["qualidade"]["falha_medicao_min"]
+    return {"perfil_diario": perfil_diario(df, min_cov, falha).reset_index().to_dict("records"),
+            "perfil_semanal": perfil_semanal(df, min_cov, falha).reset_index().to_dict("records"),
+            "pca": scores.to_dict("records"),
+            "variancia_explicada": modelo["variancia_explicada"]}
+
+
+def _dados_p3(diario, cfg):
+    """Produz métricas por dobra, previsões OOS e variáveis estáveis."""
+    from lusoenergia.features import build_features, carregar_calendario
+    from lusoenergia.cv import (avaliar_tss, prever_tss, selecoes_tss, estabilidade,
+                                delta_mae_submedicoes)
+    feriados, ferias = carregar_calendario(cfg)
+    X, y = build_features(diario, feriados, ferias), diario.kwh
+    metodos = ("filter", "rfe", "lasso")
+    metricas = pd.concat([avaliar_tss(X, y, cfg, m, X.shape[1]) for m in metodos])
+    pred = prever_tss(X, y, cfg, "filter", X.shape[1])
+    selecoes = estabilidade(selecoes_tss(X, y, cfg, metodos, X.shape[1]), cfg)
+    delta = delta_mae_submedicoes(X, y, cfg, "filter", X.shape[1])
+    return {"mae_por_dobra": metricas.to_dict("records"),
+            "variaveis": _variaveis_estaveis(selecoes),
+            "delta_mae_submedicoes": delta.to_dict("records"),
+            "previsto_vs_real": pred.drop(columns="dobra").to_dict("records"),
+            "erro_por_periodo": _erro_por_periodo(pred)}
+
+
+def _variaveis_estaveis(selecoes):
+    """Agrupa frequência e métodos das variáveis selecionadas de forma estável."""
+    estaveis = selecoes[selecoes["escolhida"]]
+    saida = []
+    for nome, grupo in estaveis.groupby("variavel"):
+        saida.append({"nome": nome, "freq_dobras": int(grupo.freq_dobras.max()),
+                      "metodos": sorted(grupo.metodo.unique().tolist())})
+    return saida
+
+
+def _erro_por_periodo(pred):
+    """Resume MAE, RMSE e MASE mensais para modelo e baseline OOS."""
+    linhas = []
+    for periodo, grupo in pred.assign(periodo=pred.data.dt.to_period("M")).groupby("periodo"):
+        for nome, coluna in (("filter", "previsto"), ("baseline_lag", "baseline")):
+            erro = grupo.real - grupo[coluna]
+            linhas.append({"periodo": str(periodo), "modelo": nome,
+                           "mae": erro.abs().mean(),
+                           "rmse": np.sqrt(erro.pow(2).mean()),
+                           "mase": erro.abs().mean() / grupo.real.diff().abs().mean()})
+    return linhas
+
+
+def _dados_p4(df, diario, cfg, grelha):
+    """Combina série diária, ADWIN, grelha e contagens para a página 4."""
+    from lusoenergia.drift import sinais_abc, correr_adwin, zscore_janela
+    sinais = sinais_abc(diario.kwh)
+    adwin = pd.concat([correr_adwin(sinais[s], s) for s in "ABC"], ignore_index=True)
+    alpha, janela = cfg["stream"]["ewma_alpha"], cfg["stream"]["janela_dias"]
+    ewma = diario.kwh.ewm(alpha=alpha, adjust=False).mean()
+    z = zscore_janela(diario.kwh, janela)
+    serie = pd.DataFrame({"t": diario.index, "valor": diario.kwh,
+                          "z": z, "ewma": ewma}).dropna(subset=["valor"])
+    contagens = [{"janela": r["janela"], "limiar": r["limiar"],
+                  "ewma_alpha": r["ewma_alpha"], "n": r["n_alarmes"]} for r in grelha]
+    return {"serie": serie.to_dict("records"), "adwin": adwin.to_dict("records"),
+            "grelha_alarmes": grelha, "n_alarmes": contagens}
+
+
+def _dados_ausencias(diario, cfg):
+    """Serializa episódios reais detetados; não executa avaliação final."""
+    from lusoenergia.ausencias import detetar_episodios
+    from lusoenergia.features import carregar_calendario
+    _, ferias = carregar_calendario(cfg)
+    episodios = detetar_episodios(diario, cfg).copy()
+    dias_ferias = _datas_ferias(ferias)
+    linhas = []
+    for ep in episodios.itertuples(index=False):
+        periodo = pd.date_range(ep.inicio, ep.fim, freq="D")
+        linhas.append({"inicio": ep.inicio, "fim": ep.fim,
+                       "kwh_dia": diario.loc[ep.inicio:ep.fim, "kwh"].tolist(),
+                       "fracao_normal": ep.fracao_media_episodio,
+                       "em_ferias": bool(periodo.isin(dias_ferias).any())})
+    return {"episodios": linhas, "recall_por_fracao": []}
+
+
+def _datas_ferias(ferias):
+    """Expande intervalos verificados de férias em datas locais."""
+    if ferias.empty:
+        return pd.DatetimeIndex([])
+    datas = []
+    for linha in ferias.itertuples(index=False):
+        datas.extend(pd.date_range(linha.inicio, pd.Timestamp(linha.fim) -
+                                   pd.Timedelta(days=1), freq="D"))
+    return pd.DatetimeIndex(datas)
+
+
+def _ler_grelha(caminho):
+    """Lê a grelha previamente medida, recusando ausência do ensaio."""
+    if not Path(caminho).exists():
+        raise FileNotFoundError("results/alarms_grid.json ainda não foi gerado.")
+    grelha = json.loads(Path(caminho).read_text(encoding="utf-8"))
+    return grelha["grelha_alarmes"] if isinstance(grelha, dict) else grelha
+
+
+def gerar_artefactos(cfg):
+    """Gera números únicos e cinco JSON reais para o dashboard."""
+    from lusoenergia.agg import diario
+    from lusoenergia.config import raiz_do_repo
+    from lusoenergia.io import carregar_dados
+    from lusoenergia.resultados import escrever_resultado
+    raiz, df = raiz_do_repo(), carregar_dados(cfg)
+    dias = diario(df, cfg["qualidade"]["cobertura_diaria_min"],
+                  cfg["qualidade"]["falha_medicao_min"])
+    grelha = _ler_grelha(raiz / "results/alarms_grid.json")
+    dados = {"p1_qualidade": _dados_p1(df, dias, cfg),
+             "p2_perfis": _dados_p2(df, cfg), "p3_previsao": _dados_p3(dias, cfg),
+             "p4_fluxo": _dados_p4(df, dias, cfg, grelha),
+             "ausencias": _dados_ausencias(dias, cfg)}
+    dados = _jsonavel(dados)
+    escrever_resultado(dados, cfg)
+    _escrever_artefactos(dados, raiz / "dashboard/public/artifacts", _hash_config(cfg))
+    return dados
+
+
+def _escrever_artefactos(dados, pasta, config_hash):
+    """Grava os cinco JSON por contrato no diretório público do dashboard."""
+    return [_gravar_artefacto(pasta, nome, conteudo, config_hash)
+            for nome, conteudo in dados.items()]
+
+
+if __name__ == "__main__":
+    from lusoenergia.config import carregar_config
+    gerar_artefactos(carregar_config())

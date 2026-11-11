@@ -78,6 +78,8 @@ Os valores da secção `ausencias` da configuração são propostas a validar na
 | Avaliador da grelha | `.venv\Scripts\python.exe -m pytest -q tests/test_drift.py` → `7 passed`; `grelha_zscore` mede falsos alarmes mensais, recall e IC por fator para candidatos explícitos. | ✅ função; a execução real aguarda fixação/derivação dos candidatos |
 | Grelha de anomalias e alarmes | Restrição 100 resolvida pela decisão de reduzir para 70; execução real aguarda definição da grelha janela/limiar/alpha. | 🟡 bloqueio de especificação |
 | Gate W4 atual | `.venv\Scripts\python.exe -m pytest -q` → `93 passed, 1 warning in 25.18s`; Git Bash `scripts/lint_paths.sh` → `Verificação de caminhos limpa.` | ✅ |
+| Construtores de artefactos | `.venv\Scripts\python.exe -m pytest -q tests/test_artifacts.py` → `15 passed`; teste sintético cobre P1–P4, JSON, limite 2 MB e ausência de recall final. Cálculo real P3: 30 métricas, 16 variáveis, 5 deltas, 440 previsões e 30 erros mensais. | ✅ componentes; escrita final aguarda grelha |
+| Gate após gerador | `.venv\Scripts\python.exe -m pytest -q` → `101 passed, 1 warning in 31.05s`; Git Bash `scripts/lint_paths.sh` → `Verificação de caminhos limpa.` | ✅ |
 | Artefactos finais dashboard | Geração final depende dos resultados da grelha. | ⬜ |
 | Configuração W4 | `janela_dias=7` e `ewma_alpha=0.3` mantidos até seleção por prova depois da grelha. | 🟡 |
 | Gate após redução da injeção | `.venv\Scripts\python.exe -m pytest -q` → `92 passed, 1 warning in 25.77s`; Git Bash `scripts/lint_paths.sh` → `Verificação de caminhos limpa.` | ✅ |
