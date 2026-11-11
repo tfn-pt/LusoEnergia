@@ -32,7 +32,7 @@
 | W1 | ✅ completa localmente; CP1 aguarda confirmacao humana e da Maquina B |
 | W2 | ✅ concluida localmente; verify_python terminou verde |
 | W3 | ✅ concluída localmente; `verify_python` verde para NB01–NB03 e NB05; `run_final` desativado; limiares de ausências são propostas por validar |
-| W4 | 🟡 parcial: seleção, sinais, replay, NB04 e contratos JSON; injeção agora configurada para 70 (14/fator) dentro da janela; grelha e artefactos finais em curso |
+| W4 | 🟡 parcial: grelha de 330 combinações medida e par escolhido com prova; falta gravar a configuração em commit isolado e gerar artefactos finais |
 | W5 | ⬜ Entrega — por iniciar |
 
 ## Semana 2 - provas locais (2026-11-11)
@@ -76,13 +76,13 @@ Os valores da secção `ausencias` da configuração são propostas a validar na
 | Injeção revista | `.venv\Scripts\python.exe`: N=70; fatores `{0.5:14, 0.7:14, 1.3:14, 1.5:14, 2.0:14}`; espaçamento mínimo 7 dias; todas as datas dentro da janela. | ✅ decisão do grupo; desvio à Bíblia registado em `docs/decisoes.md` |
 | Recall e IC de Wilson por fator | `.venv\Scripts\python.exe -m pytest -q tests/test_drift.py` → `6 passed`; execução real reportou 14 injeções por fator. Reportar n pequeno no NB04/relatório. | ✅ componente |
 | Avaliador da grelha | `.venv\Scripts\python.exe -m pytest -q tests/test_drift.py` → `7 passed`; `grelha_zscore` mede falsos alarmes mensais, recall e IC por fator para candidatos explícitos. | ✅ função; a execução real aguarda fixação/derivação dos candidatos |
-| Grelha de anomalias e alarmes | Restrição 100 resolvida pela decisão de reduzir para 70; execução real aguarda definição da grelha janela/limiar/alpha. | 🟡 bloqueio de especificação |
-| Gate W4 atual | `.venv\Scripts\python.exe -m pytest -q` → `93 passed, 1 warning in 25.18s`; Git Bash `scripts/lint_paths.sh` → `Verificação de caminhos limpa.` | ✅ |
+| Grelha de anomalias e alarmes | NB04 mediu 330 combinações; 84 atingiram recall ≥0,8; mínimo FA 6,1667/mês, recall 0,8429; único desempate: janela 7, alpha 0,5, limiar 1,25. | ✅ prova em `results/alarms_grid.json` |
+| Gate W4 atualizado | Git Bash `scripts/verify_python.sh` → `102 passed, 1 warning`; NB01–NB05 executados; `verify_python: verificação concluída`. NB04 regravou `results/alarms_grid.json` com 330 combinações e seleção única (7 dias, alpha 0,5, limiar 1,25). | ✅ local |
 | Construtores de artefactos | `.venv\Scripts\python.exe -m pytest -q tests/test_artifacts.py` → `15 passed`; teste sintético cobre P1–P4, JSON, limite 2 MB e ausência de recall final. Cálculo real P3: 30 métricas, 16 variáveis, 5 deltas, 440 previsões e 30 erros mensais. | ✅ componentes; escrita final aguarda grelha |
 | Gate após gerador | `.venv\Scripts\python.exe -m pytest -q` → `101 passed, 1 warning in 31.05s`; Git Bash `scripts/lint_paths.sh` → `Verificação de caminhos limpa.` | ✅ |
 | NB04 e gate Python atualizado | Git Bash `scripts/verify_python.sh` → `101 passed, 1 warning`; NB01–NB05 executados; `verify_python: verificação concluída`. NB04 mostrou 70 injeções, 14 por fator, todas na janela e ≥7 dias separadas. | ✅ local |
 | Artefactos finais dashboard | Geração final depende dos resultados da grelha. | ⬜ |
-| Configuração W4 | `janela_dias=7` e `ewma_alpha=0.3` mantidos até seleção por prova depois da grelha. | 🟡 |
+| Configuração W4 | Escolha medida: `janela_dias=7`, `ewma_alpha=0.5`, limiar z=1,25. Falta o commit isolado da configuração. | 🟡 |
 | Gate após redução da injeção | `.venv\Scripts\python.exe -m pytest -q` → `92 passed, 1 warning in 25.77s`; Git Bash `scripts/lint_paths.sh` → `Verificação de caminhos limpa.` | ✅ |
 
 ## Padrão observado para drill-down
@@ -208,7 +208,7 @@ Python 3.11.9 no venv `.venv`; freeze integral registado em `requirements.txt` (
 - [ ] Nomes das páginas do dashboard e rubrica da tarefa (CP1).
 - [ ] Docente aceita anexo fora da janela e `data/raw` no ZIP (CP2).
 - [ ] H1–H3 e limiares fixados por ambos antes de `RUN_FINAL`.
-- [ ] `janela_dias` e `ewma_alpha` escolhidos em W4 e registados na config.
+- [x] `janela_dias=7` e `ewma_alpha=0.5` escolhidos pela grelha; commit isolado pendente.
 - [ ] Resolver a incompatibilidade medida entre 100 anomalias espaçadas ≥7 dias e a janela fixa de 547 dias.
 
 ## Registo de IA
@@ -221,9 +221,9 @@ Python 3.11.9 no venv `.venv`; freeze integral registado em `requirements.txt` (
 
 1. EC/TN: confirmar hash, ambiente e revisao cruzada na Maquina B; explicar oralmente o loader.
 2. EC/TN: rever W1 e W2 localmente e alinhar nomes/rubrica do dashboard com o enunciado.
-3. Concluir W4 após fixar, com revisão humana, os tipos de alarme e o desenho da grelha; pedir autorização antes de alterar a configuração.
+3. Fazer commit isolado dos parâmetros selecionados; gerar e validar os cinco artefactos W4.
 4. EC e TN: obter revisão cruzada e confirmar que ambos explicam o loader.
-5. Preparar W5 após W4; manter confirmação humana CP1 e alinhamento da rubrica visíveis.
+5. Iniciar W5 após artefactos W4: dashboard, NB06 e pacote; manter confirmação humana CP1 e alinhamento da rubrica visíveis.
 
 ## Achados e perguntas para o colega
 
