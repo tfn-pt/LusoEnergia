@@ -1,6 +1,7 @@
 """Testes unitários de identificação e classificação de lacunas."""
 import pandas as pd
-from lusoenergia.quality import gap_runs, classificar_lacunas, janela_medidas
+from lusoenergia.quality import (gap_runs, classificar_lacunas, janela_medidas,
+                                missing_por_dia, consultar_falhas_dia)
 import lusoenergia.quality as modulo_quality
 
 
@@ -48,3 +49,18 @@ def test_janela_medidas_grava_seis_indicadores(tmp_path, monkeypatch):
     assert res["n_linhas"] == 10
     assert res["maior_lacuna"]["duracao_min"] == 2
     assert (tmp_path / "results/janela_medidas.json").exists()
+
+
+def test_missing_por_dia_calcula_percentagem():
+    """Resume a fracção de NaN para cada dia observado."""
+    idx = pd.date_range("2007-02-01", periods=1440, freq="min")
+    df = pd.DataFrame({"a": [float('nan')] * 144 + [1.0] * 1296}, index=idx)
+    assert missing_por_dia(df).iloc[0, 0] == 10.0
+
+
+def test_consultar_falhas_dia_devolve_lacuna_real_sintetica():
+    """Filtra lacunas que intersectam a data consultada."""
+    idx = pd.date_range("2007-04-28", periods=5, freq="min")
+    df = pd.DataFrame({"Global_active_power": [1.0, float('nan'), float('nan'), 1.0, 1.0]}, index=idx)
+    lacunas = consultar_falhas_dia(df, "2007-04-28")
+    assert lacunas["duracao_min"].tolist() == [2]

@@ -15,6 +15,23 @@ def gap_runs(serie_nan: pd.Series) -> pd.DataFrame:
                        "duracao_min": int(len(bloco))})
     return pd.DataFrame(lacunas, columns=["inicio", "fim", "duracao_min"])
 
+
+def missing_por_dia(df: pd.DataFrame) -> pd.DataFrame:
+    """Calcula a percentagem média de valores ausentes por dia."""
+    serie = df.isna().resample("D").mean().mean(axis=1).mul(100)
+    return serie.rename("missing_pct").to_frame()
+
+
+def consultar_falhas_dia(df: pd.DataFrame, dia: str) -> pd.DataFrame:
+    """Devolve lacunas de potência activa que intersectam o dia consultado."""
+    lacunas = gap_runs(df["Global_active_power"])
+    if lacunas.empty:
+        return lacunas
+    alvo = pd.Timestamp(dia).date()
+    inicio = pd.to_datetime(lacunas["inicio"])
+    fim = pd.to_datetime(lacunas["fim"])
+    return lacunas.loc[(inicio.dt.date <= alvo) & (fim.dt.date >= alvo)].reset_index(drop=True)
+
 def classificar_lacunas(df_gaps: pd.DataFrame, cfg: dict) -> pd.DataFrame:
     """Classifica lacunas, cobertura di?ria e exclus?o de falhas das m?dias."""
     if df_gaps.empty:
