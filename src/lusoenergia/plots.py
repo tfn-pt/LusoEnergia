@@ -1,5 +1,6 @@
 """Funções comuns para guardar figuras do projecto."""
 from pathlib import Path
+import matplotlib.pyplot as plt
 
 
 def finalize_fig(fig, titulo: str, fonte: str, saida: str | Path) -> Path:
@@ -11,3 +12,15 @@ def finalize_fig(fig, titulo: str, fonte: str, saida: str | Path) -> Path:
     fig.tight_layout(rect=(0, 0.04, 1, 0.95))
     fig.savefig(destino, dpi=150, bbox_inches="tight")
     return destino
+
+
+def heatmap_missing(df, saida: str | Path) -> Path:
+    """Cria mapa diário de missing por variável e guarda via finalize_fig."""
+    diario = df.isna().resample("D").mean().T * 100
+    fig, ax = plt.subplots(figsize=(14, 4))
+    imagem = ax.imshow(diario, aspect="auto", interpolation="nearest", cmap="magma")
+    ax.set_yticks(range(len(diario.index)), labels=diario.index)
+    ax.set_xlabel("Dia da janela (ordem cronológica)")
+    ax.set_ylabel("Variável")
+    fig.colorbar(imagem, ax=ax, label="Missing (%)")
+    return finalize_fig(fig, "Missing diário por variável", "UCI Household Power", saida)
