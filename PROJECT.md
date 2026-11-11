@@ -30,7 +30,7 @@
 |---|---|
 | W1 | ✅ completa localmente; CP1 aguarda confirmacao humana e da Maquina B |
 | W2 | ✅ concluida localmente; verify_python terminou verde |
-| W3 | 🟡 implementação parcial; `verify_python` verde para NB01–NB03; faltam ausências sintéticas, ledger e determinismo |
+| W3 | ✅ concluída localmente; `verify_python` verde para NB01–NB03 e NB05; `run_final` desativado; números v4 pendentes de reconfirmação |
 | W4 | ⬜ CP3 — por iniciar |
 | W5 | ⬜ Entrega — por iniciar |
 
@@ -43,7 +43,7 @@
 | Figuras | Seis PNG W2 em `results/figures/`, produzidos por funcoes com `finalize_fig`. | ✅ |
 | Gate Python | Git Bash `scripts/verify_python.sh`: `verify_python: verificacao concluida`, pytest 46 passed e notebooks 01-02 executados. | ✅ |
 
-## Semana 3 — implementação parcial (2026-11-11)
+## Semana 3 — concluída localmente (2026-11-11)
 
 | Item | Prova | Estado |
 |---|---|---|
@@ -51,9 +51,12 @@
 | Features e ausência de fuga | `.venv\Scripts\python.exe -m pytest -q tests/test_no_leakage.py` → `4 passed`; multiplicar o consumo desde d e seguintes por 10 não altera features anteriores. | ✅ |
 | Calendário | Teste carrega férias verificadas do CSV e feriados franceses; a associação de Sceaux à Zona C é inferida pela pertença à Académie de Versailles. | ✅ local, inferência documentada |
 | Contrato | Implementadas as 16 variáveis enumeradas em A.6 quando férias estão verificadas. A Bíblia diz 15, discrepância registada. Sem calendário verificado, `ferias_zonaC` é omitida (15 variáveis). | ✅ |
-| Detetor de ausências | `.venv\Scripts\python.exe -m pytest -q tests/test_ausencias.py` → `6 passed`; p95 da razão kWh/referência no episódio. Interpretação a reconfirmar contra o v4; números rotulados «(v4, a reconfirmar)». | ✅ sintético; v4 por confirmar |
-| NB03 e gate W3 | Git Bash `scripts/verify_python.sh` → `63 passed, 1 warning`; NB01–NB03 executados; `verify_python: verificação concluída`. Lint: `Verificação de caminhos limpa.` | ✅ local |
-| Ausência sintética, recall, ledger, NB05 e determinismo | Ainda não implementados. | ⬜ |
+| Detetor de ausências | `.venv\Scripts\python.exe -m pytest -q tests/test_ausencias.py` → `10 passed`; p95 da razão kWh/referência no episódio. Interpretação a reconfirmar contra o v4; números rotulados «(v4, a reconfirmar)». | ✅ sintético; v4 por confirmar |
+| Ausência sintética, ensaio e recall | Testes de `gerar_ausencia`, `ensaiar_injecao` e `recall_por_fracao`; noite própria projetada para 24h e leak pela taxa diária média. | ✅ adaptação diária, (v4, a reconfirmar) |
+| Ledger | Teste grava JSON com hash SHA-256 estável da configuração. Nenhum ledger de avaliação final foi criado. | ✅ função; final não executado |
+| NB05 e gate W3 | Git Bash `scripts/verify_python.sh` → `67 passed, 1 warning`; NB01, NB02, NB03 e NB05 executados; `verify_python: verificação concluída`. Lint: `Verificação de caminhos limpa.` | ✅ local |
+
+O notebook v4 externo foi consultado como referência. A matriz minuto a minuto do v4 não cabe no contrato diário aprovado; o leak sintético é estimado com a taxa média diária e o início aleatório conserva a janela horária do v4. Não há resultados finais reconfirmados do v4: qualquer número correspondente é «(v4, a reconfirmar)». `ausencias.run_final` continua `false`.
 
 Contrato diário confirmado pelo utilizador: `kwh`, `cobertura`, `cozinha_kwh`, `lavandaria_kwh`, `aquecimento_kwh`, `noite_kwh`, `tensao_media`. `run_final` mantém-se `false`.
 
@@ -187,9 +190,9 @@ Python 3.11.9 no venv `.venv`; freeze integral registado em `requirements.txt` (
 
 1. EC/TN: confirmar hash, ambiente e revisao cruzada na Maquina B; explicar oralmente o loader.
 2. EC/TN: rever W1 e W2 localmente e alinhar nomes/rubrica do dashboard com o enunciado.
-3. Concluir W3: ausência sintética, recall, ledger, NB05 e determinismo, sem executar RUN_FINAL.
+3. Iniciar W4 com prova para cada escolha; perguntar antes de qualquer alteração à configuração.
 4. EC e TN: obter revisão cruzada e confirmar que ambos explicam o loader.
-5. Só depois de todos os gates CP1 comprovados, iniciar W2.
+5. Preparar W5 após W4; manter confirmação humana CP1 e alinhamento da rubrica visíveis.
 
 ## Achados e perguntas para o colega
 
