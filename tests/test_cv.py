@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 from sklearn.pipeline import Pipeline
-from lusoenergia.cv import make_pipeline, avaliar_tss
+from lusoenergia.cv import make_pipeline, avaliar_tss, selecoes_tss, estabilidade
 
 
 def test_make_pipeline_ajusta_transformacoes_e_modelo():
@@ -17,6 +17,19 @@ def test_make_pipeline_ajusta_transformacoes_e_modelo():
     assert modelo.predict(X.iloc[20:]).shape == (10,)
 
 
+def test_make_pipeline_tem_filter_rfe_e_lasso_dentro_do_pipeline():
+    """Inclui cada estratégia de seleção no Pipeline ajustado por dobra."""
+    rng = np.random.default_rng(107742)
+    X = pd.DataFrame(rng.normal(size=(60, 4)))
+    y = 2 * X[0] - X[1] + rng.normal(size=60) * 0.01
+    for metodo in ("filter", "rfe", "lasso"):
+        pipeline = make_pipeline(metodo, 2)
+        pipeline.fit(X.iloc[:40], y.iloc[:40])
+        assert isinstance(pipeline, Pipeline)
+        assert "selection" in pipeline.named_steps
+        assert pipeline.predict(X.iloc[40:]).shape == (20,)
+
+
 def test_avaliar_tss_compara_modelo_e_baseline_em_cinco_dobras():
     """Avalia cinco dobras cronológicas e reporta MAE, RMSE e MASE."""
     idx = pd.date_range("2007-02-01", periods=60, freq="D")
@@ -28,3 +41,30 @@ def test_avaliar_tss_compara_modelo_e_baseline_em_cinco_dobras():
     assert len(res) == 10
     assert set(res.modelo) == {"ridge_filter", "baseline_lag"}
     assert {"mae", "rmse", "mase"}.issubset(res.columns)
+
+
+def test_selecoes_tss_regista_variavel_dobra_e_metodo():
+    """Guarda decisões dos três métodos em cada dobra temporal."""
+    rng = np.random.default_rng(107742)
+    idx = pd.date_range("2007-02-01", periods=60, freq="D")
+    X = pd.DataFrame(rng.normal(size=(60, 4)), index=idx, columns=list("abcd"))
+    y = 3 * X["a"] + rng.normal(size=60) * 0.01
+    cfg = {"previsao": {"n_splits": 5, "gap": 0}}
+    tabela = selecoes_tss(X, y, cfg, ("filter", "rfe", "lasso"), 2)
+    assert len(tabela) == 60
+    assert set(tabela.columns) == {"variavel", "dobra", "metodo", "selecionada"}
+
+
+def test_estabilidade_requer_quatro_dobras_em_dois_metodos():
+    """Marca uma variável apenas com frequência suficiente em dois métodos."""
+    linhas = []
+    for variavel, metodo, n in [("a", "filter", 5), ("a", "rfe", 4),
+                                ("a", "lasso", 1), ("b", "filter", 5),
+                                ("b", "rfe", 1), ("b", "lasso", 1)]:
+        for dobra in range(1, 6):
+            linhas.append({"variavel": variavel, "metodo": metodo,
+                           "dobra": dobra, "selecionada": dobra <= n})
+    cfg = {"previsao": {"n_splits": 5}}
+    resultado = estabilidade(pd.DataFrame(linhas), cfg)
+    assert resultado.loc[resultado.variavel == "a", "escolhida"].all()
+    assert not resultado.loc[resultado.variavel == "b", "escolhida"].any()

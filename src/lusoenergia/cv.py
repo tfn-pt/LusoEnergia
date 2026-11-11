@@ -1,6 +1,6 @@
 """Validação temporal e pipelines de previsão sem fuga."""
-from sklearn.feature_selection import SelectKBest, f_regression
-from sklearn.linear_model import Ridge
+from sklearn.feature_selection import SelectFromModel, SelectKBest, RFE, f_regression
+from sklearn.linear_model import LassoCV, Ridge
 from sklearn.metrics import mean_absolute_error, mean_squared_error
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
@@ -11,12 +11,15 @@ import pandas as pd
 
 def make_pipeline(metodo: str, k: int) -> Pipeline:
     """Cria escala, selecção univariada e regressão dentro de um Pipeline."""
-    if metodo != "filter":
-        raise ValueError("Na W3, metodo tem de ser 'filter'.")
     if k < 1:
         raise ValueError("k tem de ser positivo.")
-    return Pipeline([("scaler", StandardScaler()),
-                     ("selection", SelectKBest(score_func=f_regression, k=k)),
+    seletores = {"filter": SelectKBest(score_func=f_regression, k=k),
+                 "rfe": RFE(estimator=Ridge(), n_features_to_select=k),
+                 "lasso": SelectFromModel(LassoCV(cv=5, max_iter=10000),
+                                            threshold=-np.inf, max_features=k)}
+    if metodo not in seletores:
+        raise ValueError("metodo tem de ser 'filter', 'rfe' ou 'lasso'.")
+    return Pipeline([("scaler", StandardScaler()), ("selection", seletores[metodo]),
                      ("model", Ridge())])
 
 
@@ -34,10 +37,41 @@ def avaliar_tss(X: pd.DataFrame, y: pd.Series, cfg: dict,
         modelo = make_pipeline(metodo, min(k, X.shape[1])).fit(x_treino, y_treino)
         baseline = y.shift(cfg["previsao"]["baseline_lag"]).reindex(y_teste.index)
         escala = np.abs(np.diff(y_treino)).mean()
-        for nome, previsto in [("ridge_filter", modelo.predict(x_teste)),
+        for nome, previsto in [(f"ridge_{metodo}", modelo.predict(x_teste)),
                                ("baseline_lag", baseline.to_numpy())]:
             mae = mean_absolute_error(y_teste, previsto)
             resultados.append({"dobra": dobra, "modelo": nome, "mae": mae,
                                "rmse": mean_squared_error(y_teste, previsto) ** 0.5,
                                "mase": mae / escala if escala else float("nan")})
     return pd.DataFrame(resultados)
+
+
+def selecoes_tss(X: pd.DataFrame, y: pd.Series, cfg: dict,
+                 metodos: tuple[str, ...], k: int) -> pd.DataFrame:
+    """Regista variáveis escolhidas por método e dobra temporal, sem fuga."""
+    validas = X.notna().all(axis=1) & y.notna()
+    Xv, yv = X.loc[validas], y.loc[validas]
+    cv = TimeSeriesSplit(n_splits=cfg["previsao"]["n_splits"],
+                         gap=cfg["previsao"]["gap"])
+    linhas = []
+    for dobra, (treino, _) in enumerate(cv.split(Xv), start=1):
+        for metodo in metodos:
+            modelo = make_pipeline(metodo, min(k, X.shape[1])).fit(
+                Xv.iloc[treino], yv.iloc[treino])
+            selecionadas = modelo.named_steps["selection"].get_support()
+            linhas.extend({"variavel": nome, "dobra": dobra, "metodo": metodo,
+                           "selecionada": bool(flag)}
+                          for nome, flag in zip(X.columns, selecionadas))
+    return pd.DataFrame(linhas)
+
+
+def estabilidade(selecoes: pd.DataFrame, cfg: dict) -> pd.DataFrame:
+    """Marca estabilidade com frequência >=4/5 em pelo menos dois métodos."""
+    freq = selecoes.groupby(["variavel", "metodo"])["selecionada"].sum()
+    limiar = cfg["previsao"]["n_splits"] - 1
+    estaveis = freq[freq >= limiar].groupby("variavel").size()
+    saida = selecoes.copy()
+    saida["freq_dobras"] = [int(freq.loc[(v, m)]) for v, m in
+                            zip(saida["variavel"], saida["metodo"])]
+    saida["escolhida"] = saida["variavel"].map(estaveis).fillna(0).ge(2)
+    return saida
