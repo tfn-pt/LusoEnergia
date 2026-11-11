@@ -1,6 +1,7 @@
 """Funções comuns para guardar figuras do projecto."""
 from pathlib import Path
 import matplotlib.pyplot as plt
+import pandas as pd
 
 
 def finalize_fig(fig, titulo: str, fonte: str, saida: str | Path) -> Path:
@@ -58,3 +59,15 @@ def figura_meses(df, saida: str | Path) -> Path:
     for ax in list(eixos.flat)[len(meses):]:
         ax.set_visible(False)
     return finalize_fig(fig, "Consumo diário por mês", "UCI Household Power", saida)
+
+
+def figura_serie_lacunas(df, min_cobertura: float, saida: str | Path) -> Path:
+    """Desenha energia diária e sombreia dias abaixo da cobertura mínima."""
+    from lusoenergia.agg import diario
+    dados = diario(df, min_cobertura)
+    fig, ax = plt.subplots(figsize=(14, 4))
+    ax.plot(dados.index, dados["kwh"], color="#2878b5", linewidth=0.8)
+    for dia in dados.index[dados["cobertura"] < min_cobertura]:
+        ax.axvspan(dia, dia + pd.Timedelta(days=1), color="grey", alpha=0.35)
+    ax.set(xlabel="Data", ylabel="Energia (kWh/dia)", ylim=(0, None))
+    return finalize_fig(fig, "Série diária; dias de cobertura baixa a cinzento", "UCI Household Power", saida)

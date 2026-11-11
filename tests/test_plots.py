@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from lusoenergia.plots import (finalize_fig, heatmap_missing, figura_perfil_diario,
                                figura_perfil_semanal)
-from lusoenergia.plots import figura_meses
+from lusoenergia.plots import figura_meses, figura_serie_lacunas
 
 
 def test_finalize_fig_grava_com_titulo_e_fonte(tmp_path):
@@ -42,3 +42,12 @@ def test_figura_meses_grava_small_multiples(tmp_path):
     idx = pd.date_range("2007-02-01", "2007-03-02 23:59", freq="min")
     df = pd.DataFrame({"Global_active_power": [0.06] * len(idx)}, index=idx)
     assert figura_meses(df, tmp_path / "meses.png").exists()
+
+
+def test_figura_serie_lacunas_grava(tmp_path):
+    """Grava série com o dia abaixo da cobertura sombreado."""
+    idx = pd.date_range("2007-02-01", periods=2 * 1440, freq="min")
+    valores = [0.06] * len(idx)
+    valores[:500] = [float('nan')] * 500
+    df = pd.DataFrame({"Global_active_power": valores}, index=idx)
+    assert figura_serie_lacunas(df, 0.8, tmp_path / "lacunas.png").exists()
