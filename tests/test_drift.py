@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from lusoenergia.drift import (sinais_abc, correr_adwin, injetar_anomalias,
-                               zscore_janela, recall_por_fator)
+                               zscore_janela, recall_por_fator, grelha_zscore)
 
 
 def test_sinais_abc_separam_perfil_semanal_e_lag_sete_dias():
@@ -68,3 +68,17 @@ def test_recall_por_fator_devolve_ic_wilson_e_n_pequeno():
     assert len(resultado) == 5
     assert all(linha["n"] == 14 and 0 <= linha["ic95_inferior"] <= linha["recall"]
                <= linha["ic95_superior"] <= 1 for linha in resultado)
+
+
+def test_grelha_zscore_mede_recall_e_falsos_alarmes_mensais():
+    """Avalia cada combinação com injeções conhecidas e saída reprodutível."""
+    idx = pd.date_range("2007-01-01", periods=240, freq="D")
+    serie = pd.Series(10.0, index=idx)
+    injetada, registo = injetar_anomalias(
+        serie, 10, rng=np.random.default_rng([107742, 8]),
+        fatores=[0.5, 1.5])
+    resultado = grelha_zscore(injetada, registo, [7, 14], [1.5, 2.0], [0.5])
+    assert len(resultado) == 4
+    assert {"fa", "recall", "n_alarmes", "recall_por_fator"}.issubset(resultado)
+    assert all(len(linhas) == 2 for linhas in resultado["recall_por_fator"])
+    assert resultado["fa"].ge(0).all()

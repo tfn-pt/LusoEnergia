@@ -86,3 +86,32 @@ def recall_por_fator(alarmes: pd.DatetimeIndex, injecoes: pd.DataFrame) -> list[
                        "recall": k / n, "ic95_inferior": inferior,
                        "ic95_superior": superior})
     return linhas
+
+
+def grelha_zscore(serie: pd.Series, injecoes: pd.DataFrame, janelas: list[int],
+                  limiares: list[float], alphas: list[float]) -> pd.DataFrame:
+    """Mede falsos alarmes mensais e recall ao variar janela, limiar e alpha."""
+    linhas = []
+    meses = serie.index.to_period("M").nunique()
+    for alpha in alphas:
+        filtrada = serie.ewm(alpha=alpha, adjust=False).mean()
+        for janela in janelas:
+            z = zscore_janela(filtrada, janela).abs()
+            for limiar in limiares:
+                alarmes = pd.DatetimeIndex(z.index[z.ge(limiar)])
+                por_fator = recall_por_fator(alarmes, injecoes)
+                deteccoes = sum(item["k"] for item in por_fator)
+                total = sum(item["n"] for item in por_fator)
+                falsos = _alarmes_falsos(alarmes, injecoes["data"])
+                linhas.append({"janela": janela, "limiar": limiar,
+                               "ewma_alpha": alpha, "fa": len(falsos) / meses,
+                               "recall": deteccoes / total, "n_alarmes": len(alarmes),
+                               "recall_por_fator": por_fator})
+    return pd.DataFrame(linhas)
+
+
+def _alarmes_falsos(alarmes: pd.DatetimeIndex, datas_injecao: pd.Series) -> pd.DatetimeIndex:
+    """Filtra alarmes a mais de um dia de qualquer injeção conhecida."""
+    injetadas = pd.DatetimeIndex(datas_injecao)
+    return pd.DatetimeIndex([alarme for alarme in alarmes
+        if (injetadas - alarme).to_series().abs().gt(pd.Timedelta(days=1)).all()])

@@ -75,7 +75,9 @@ Os valores da secção `ausencias` da configuração são propostas a validar na
 | Capacidade da janela para a grelha | Diário real: 547 dias, 544 com kWh/noite; máximo de 79 datas observadas espaçadas ≥7 dias. Decisão posterior fixa N=70 para manter margem; ver prova da injeção abaixo. | ✅ medido e resolvido por decisão do grupo |
 | Injeção revista | `.venv\Scripts\python.exe`: N=70; fatores `{0.5:14, 0.7:14, 1.3:14, 1.5:14, 2.0:14}`; espaçamento mínimo 7 dias; todas as datas dentro da janela. | ✅ decisão do grupo; desvio à Bíblia registado em `docs/decisoes.md` |
 | Recall e IC de Wilson por fator | `.venv\Scripts\python.exe -m pytest -q tests/test_drift.py` → `6 passed`; execução real reportou 14 injeções por fator. Reportar n pequeno no NB04/relatório. | ✅ componente |
-| Grelha de anomalias e alarmes | Restrição 100 resolvida pela decisão de reduzir para 70; falta calcular grelha de janela/limiar e falsos alarmes mensais. | 🟡 em curso |
+| Avaliador da grelha | `.venv\Scripts\python.exe -m pytest -q tests/test_drift.py` → `7 passed`; `grelha_zscore` mede falsos alarmes mensais, recall e IC por fator para candidatos explícitos. | ✅ função; a execução real aguarda fixação/derivação dos candidatos |
+| Grelha de anomalias e alarmes | Restrição 100 resolvida pela decisão de reduzir para 70; execução real aguarda definição da grelha janela/limiar/alpha. | 🟡 bloqueio de especificação |
+| Gate W4 atual | `.venv\Scripts\python.exe -m pytest -q` → `93 passed, 1 warning in 25.18s`; Git Bash `scripts/lint_paths.sh` → `Verificação de caminhos limpa.` | ✅ |
 | Artefactos finais dashboard | Geração final depende dos resultados da grelha. | ⬜ |
 | Configuração W4 | `janela_dias=7` e `ewma_alpha=0.3` mantidos até seleção por prova depois da grelha. | 🟡 |
 | Gate após redução da injeção | `.venv\Scripts\python.exe -m pytest -q` → `92 passed, 1 warning in 25.77s`; Git Bash `scripts/lint_paths.sh` → `Verificação de caminhos limpa.` | ✅ |
