@@ -1,7 +1,9 @@
 """Testes sintéticos dos resíduos temporais e alarmes ADWIN."""
 import numpy as np
 import pandas as pd
-from lusoenergia.drift import sinais_abc, correr_adwin
+import pytest
+from lusoenergia.drift import (sinais_abc, correr_adwin, injetar_anomalias,
+                               zscore_janela)
 
 
 def test_sinais_abc_separam_perfil_semanal_e_lag_sete_dias():
@@ -23,3 +25,32 @@ def test_correr_adwin_sinaliza_mudanca_sintetica():
     assert not alarmes.empty
     assert (alarmes["sinal"] == "A").all()
     assert alarmes["t"].min() >= idx[150]
+
+
+def test_zscore_janela_compara_com_apenas_historia_anterior():
+    """Uma observação futura usa a janela anterior, nunca dados do próprio dia."""
+    serie = pd.Series([1.0, 1.0, 1.0, 4.0])
+    z = zscore_janela(serie, 3)
+    assert z.iloc[:3].isna().all()
+    assert np.isinf(z.iloc[3])
+
+
+def test_injetar_anomalias_reparte_fatores_e_separa_datas():
+    """Injeta 100 valores em dados diários com distância mínima de sete dias."""
+    idx = pd.date_range("2007-01-01", periods=730, freq="D")
+    serie = pd.Series(10.0, index=idx)
+    fatores = [0.5, 0.7, 1.3, 1.5, 2.0]
+    rng = np.random.default_rng([107742, 4])
+    alterada, injecoes = injetar_anomalias(serie, 100, rng=rng, fatores=fatores)
+    assert len(injecoes) == 100
+    assert injecoes["fator"].value_counts().to_dict() == {0.5: 20, 0.7: 20, 1.3: 20, 1.5: 20, 2.0: 20}
+    assert injecoes["data"].sort_values().diff().dropna().min() >= pd.Timedelta(days=7)
+    assert int((alterada != serie).sum()) == 100
+
+
+def test_injetar_anomalias_rejeita_janela_curta_para_cem_injecoes():
+    """Falha com diagnóstico quando a janela não suporta 100 injeções espaçadas."""
+    idx = pd.date_range("2007-02-01", periods=547, freq="D")
+    with pytest.raises(ValueError, match="são pedidos 100"):
+        injetar_anomalias(pd.Series(1.0, index=idx), rng=np.random.default_rng(7),
+                           fatores=[0.5, 0.7, 1.3, 1.5, 2.0])
