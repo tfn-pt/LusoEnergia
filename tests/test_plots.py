@@ -6,6 +6,7 @@ import pandas as pd
 from lusoenergia.plots import (finalize_fig, heatmap_missing, figura_perfil_diario,
                                figura_perfil_semanal)
 from lusoenergia.plots import figura_meses, figura_serie_lacunas
+from lusoenergia.plots import figura_pca, figura_tsne
 
 
 def test_finalize_fig_grava_com_titulo_e_fonte(tmp_path):
@@ -51,3 +52,16 @@ def test_figura_serie_lacunas_grava(tmp_path):
     valores[:500] = [float('nan')] * 500
     df = pd.DataFrame({"Global_active_power": valores}, index=idx)
     assert figura_serie_lacunas(df, 0.8, tmp_path / "lacunas.png").exists()
+
+
+def test_figura_pca_grava(tmp_path):
+    """Guarda scores com legenda de componentes principais."""
+    idx = pd.date_range("2007-02-01", periods=8, freq="D")
+    scores = pd.DataFrame({"pc1": range(8), "pc2": range(8, 16)}, index=idx)
+    assert figura_pca(scores, tmp_path / "pca.png").exists()
+
+
+def test_figura_tsne_grava(tmp_path):
+    """Guarda uma projeção sem atribuir significado às distâncias."""
+    coordenadas = pd.DataFrame({"tsne1": [0.0, 1.0], "tsne2": [1.0, 0.0]})
+    assert figura_tsne(coordenadas, tmp_path / "tsne.png").exists()

@@ -71,3 +71,20 @@ def figura_serie_lacunas(df, min_cobertura: float, saida: str | Path) -> Path:
         ax.axvspan(dia, dia + pd.Timedelta(days=1), color="grey", alpha=0.35)
     ax.set(xlabel="Data", ylabel="Energia (kWh/dia)", ylim=(0, None))
     return finalize_fig(fig, "Série diária; dias de cobertura baixa a cinzento", "UCI Household Power", saida)
+
+
+def figura_pca(scores, saida: str | Path) -> Path:
+    """Desenha scores PCA coloridos por dia útil/fim de semana."""
+    fim_semana = scores.index.dayofweek >= 5
+    fig, ax = plt.subplots(figsize=(7, 5))
+    ax.scatter(scores.pc1, scores.pc2, c=fim_semana, cmap="coolwarm", alpha=0.65)
+    ax.set(xlabel="PC1", ylabel="PC2")
+    return finalize_fig(fig, "PCA dos perfis horários", "UCI Household Power", saida)
+
+
+def figura_tsne(coordenadas, saida: str | Path) -> Path:
+    """Desenha uma projeção t-SNE sem sugerir leitura de distâncias."""
+    fig, ax = plt.subplots(figsize=(7, 5))
+    ax.scatter(coordenadas.tsne1, coordenadas.tsne2, alpha=0.65, s=18)
+    ax.set(xlabel="Eixo t-SNE 1", ylabel="Eixo t-SNE 2")
+    return finalize_fig(fig, "t-SNE — interpretar apenas vizinhanças locais", "UCI Household Power", saida)
