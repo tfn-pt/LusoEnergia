@@ -2,6 +2,7 @@
 import pandas as pd
 from lusoenergia.quality import (gap_runs, classificar_lacunas, janela_medidas,
                                 missing_por_dia, consultar_falhas_dia)
+from lusoenergia.quality import analisar_mascara_falhas
 import lusoenergia.quality as modulo_quality
 
 
@@ -64,3 +65,12 @@ def test_consultar_falhas_dia_devolve_lacuna_real_sintetica():
     df = pd.DataFrame({"Global_active_power": [1.0, float('nan'), float('nan'), 1.0, 1.0]}, index=idx)
     lacunas = consultar_falhas_dia(df, "2007-04-28")
     assert lacunas["duracao_min"].tolist() == [2]
+
+
+def test_analisar_mascara_compara_calendario_e_nivel_previo():
+    """Resume associações observáveis sem afirmar mecanismo MCAR/MAR/MNAR."""
+    idx = pd.date_range("2007-02-01", periods=6, freq="h")
+    df = pd.DataFrame({"Global_active_power": [1.0, 2.0, float('nan'), 4.0, 5.0, 6.0]}, index=idx)
+    res = analisar_mascara_falhas(df)
+    assert res["missing_por_hora_pct"][2] == 100.0
+    assert res["media_previa_missing"] == 2.0

@@ -32,6 +32,20 @@ def consultar_falhas_dia(df: pd.DataFrame, dia: str) -> pd.DataFrame:
     fim = pd.to_datetime(lacunas["fim"])
     return lacunas.loc[(inicio.dt.date <= alvo) & (fim.dt.date >= alvo)].reset_index(drop=True)
 
+
+def analisar_mascara_falhas(df: pd.DataFrame) -> dict:
+    """Compara a máscara de missing com calendário e valores vizinhos observados."""
+    alvo = df["Global_active_power"].isna()
+    hora = pd.Series(df.index.hour, index=df.index)
+    semana = pd.Series(df.index.dayofweek, index=df.index)
+    previo = df["Global_active_power"].shift(1)
+    return {
+        "missing_por_hora_pct": (alvo.groupby(hora).mean() * 100).to_dict(),
+        "missing_por_dia_semana_pct": (alvo.groupby(semana).mean() * 100).to_dict(),
+        "media_previa_missing": float(previo[alvo].mean()),
+        "media_previa_observada": float(previo[~alvo].mean()),
+    }
+
 def classificar_lacunas(df_gaps: pd.DataFrame, cfg: dict) -> pd.DataFrame:
     """Classifica lacunas, cobertura di?ria e exclus?o de falhas das m?dias."""
     if df_gaps.empty:
