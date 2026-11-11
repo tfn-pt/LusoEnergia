@@ -91,3 +91,23 @@ def figura_tsne(coordenadas, saida: str | Path) -> Path:
     ax.scatter(coordenadas.tsne1, coordenadas.tsne2, alpha=0.65, s=18)
     ax.set(xlabel="Eixo t-SNE 1", ylabel="Eixo t-SNE 2")
     return finalize_fig(fig, "t-SNE — interpretar apenas vizinhanças locais", "UCI Household Power", saida)
+
+
+def figura_replay(resultados: pd.DataFrame, saida: str | Path) -> Path:
+    """Compara Welford, janela móvel e EWMA num replay minuto a minuto."""
+    fig, ax = plt.subplots(figsize=(12, 4))
+    for coluna in ("mean", "janela_mean", "ewma"):
+        ax.plot(resultados.index, resultados[coluna], label=coluna)
+    ax.set(xlabel="Minuto", ylabel="Potência (kW)")
+    ax.legend()
+    return finalize_fig(fig, "Replay de estatísticas incrementais", "UCI Household Power", saida)
+
+
+def figura_sinais_fluxo(sinais: pd.DataFrame, saida: str | Path) -> Path:
+    """Desenha sinais A/B/C para discussão de drift, sem declarar causas."""
+    fig, ax = plt.subplots(figsize=(12, 4))
+    for coluna in ("A", "B", "C"):
+        ax.plot(sinais.index, sinais[coluna], label=coluna, linewidth=0.8)
+    ax.set(xlabel="Data", ylabel="Energia/resíduo (kWh)")
+    ax.legend(title="Sinal")
+    return finalize_fig(fig, "Sinais de drift A/B/C", "UCI Household Power", saida)

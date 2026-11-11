@@ -1,7 +1,7 @@
 """Testes de estatísticas em fluxo contra operações batch."""
 import numpy as np
 import pandas as pd
-from lusoenergia.stream import Welford, JanelaMovel, EWMA, replay
+from lusoenergia.stream import Welford, JanelaMovel, EWMA, replay, replay_dia
 
 
 def test_welford_iguala_numpy_com_valores_grandes():
@@ -42,3 +42,16 @@ def test_replay_devolve_metricas_para_cada_instante():
     assert len(resultado) == len(serie)
     assert np.allclose(resultado["mean"], [1.0, 1.5, 2.0])
     assert np.allclose(resultado["ewma"], serie.ewm(alpha=0.3, adjust=False).mean())
+
+
+def test_replay_dia_usa_janela_movel_de_sessenta_minutos():
+    """Escolhe dia completo de maior consumo e reproduz 1440 minutos."""
+    idx = pd.date_range("2007-02-01", periods=2 * 1440, freq="min")
+    valores = np.r_[np.full(1440, 0.06), np.full(1440, 0.12)]
+    df = pd.DataFrame({"Global_active_power": valores}, index=idx)
+    cfg = {"qualidade": {"cobertura_diaria_min": 0.8, "falha_medicao_min": 360},
+           "stream": {"ewma_alpha": 0.3}}
+    dia, resultado = replay_dia(df, cfg)
+    assert dia == idx[1440].normalize()
+    assert len(resultado) == 1440
+    assert np.isclose(resultado.loc[idx[1440], "janela_mean"], 0.12)

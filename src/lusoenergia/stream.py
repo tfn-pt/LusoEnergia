@@ -74,3 +74,15 @@ def replay(serie: pd.Series, janela: int, alpha: float) -> pd.DataFrame:
         linhas.append({"mean": welford.mean, "var": welford.var,
                        "janela_mean": movel.mean, "ewma": ewma.update(float(valor))})
     return pd.DataFrame(linhas, index=serie.index)
+
+
+def replay_dia(df: pd.DataFrame, cfg: dict) -> tuple[pd.Timestamp, pd.DataFrame]:
+    """Reproduz o dia completo de maior consumo com janela móvel de 60 min."""
+    from lusoenergia.agg import diario
+    dados = diario(df, cfg["qualidade"]["cobertura_diaria_min"],
+                   cfg["qualidade"]["falha_medicao_min"])
+    completos = df["Global_active_power"].notna().resample("D").sum().eq(1440)
+    dia = dados.loc[completos.reindex(dados.index, fill_value=False), "kwh"].idxmax()
+    minuto = df.loc[dia:dia + pd.Timedelta(days=1) - pd.Timedelta(minutes=1),
+                    "Global_active_power"]
+    return dia, replay(minuto, 60, cfg["stream"]["ewma_alpha"])

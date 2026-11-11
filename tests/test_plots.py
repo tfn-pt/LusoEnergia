@@ -7,6 +7,8 @@ from lusoenergia.plots import (finalize_fig, heatmap_missing, figura_perfil_diar
                                figura_perfil_semanal)
 from lusoenergia.plots import figura_meses, figura_serie_lacunas
 from lusoenergia.plots import figura_pca, figura_tsne
+from lusoenergia.plots import figura_replay
+from lusoenergia.plots import figura_sinais_fluxo
 
 
 def test_finalize_fig_grava_com_titulo_e_fonte(tmp_path):
@@ -65,3 +67,18 @@ def test_figura_tsne_grava(tmp_path):
     """Guarda uma projeção sem atribuir significado às distâncias."""
     coordenadas = pd.DataFrame({"tsne1": [0.0, 1.0], "tsne2": [1.0, 0.0]})
     assert figura_tsne(coordenadas, tmp_path / "tsne.png").exists()
+
+
+def test_figura_replay_compara_tres_estimadores(tmp_path):
+    """Grava a comparação de Welford, janela móvel e EWMA."""
+    idx = pd.date_range("2007-02-01", periods=5, freq="min")
+    dados = pd.DataFrame({"mean": range(5), "janela_mean": range(5),
+                          "ewma": range(5)}, index=idx)
+    assert figura_replay(dados, tmp_path / "replay.png").exists()
+
+
+def test_figura_sinais_fluxo_desenha_abc(tmp_path):
+    """Grava os três sinais temporais via finalize_fig."""
+    idx = pd.date_range("2007-02-01", periods=5, freq="D")
+    sinais = pd.DataFrame({"A": range(5), "B": range(5), "C": range(5)}, index=idx)
+    assert figura_sinais_fluxo(sinais, tmp_path / "abc.png").exists()
