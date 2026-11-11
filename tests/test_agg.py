@@ -23,6 +23,17 @@ def test_diario_mascara_dia_com_70_por_cento_de_cobertura():
     assert pd.isna(resultado.iloc[0]["kwh"])
 
 
+def test_diario_exclui_dias_intersectados_por_falha_longa():
+    """Uma falha longa que cruza a meia-noite exclui ambos os dias da média."""
+    idx = pd.date_range("2007-02-01", periods=2 * 1440, freq="min")
+    valores = np.full(len(idx), 0.06)
+    valores[20 * 60 + 30:27 * 60 + 30] = np.nan
+    df = pd.DataFrame({"Global_active_power": valores}, index=idx)
+    resultado = diario(df, min_cobertura=0.8, falha_medicao_min=360)
+    assert (resultado["cobertura"] > 0.8).all()
+    assert resultado["kwh"].isna().all()
+
+
 def test_perfil_diario_mantem_24_horas():
     """Calcula uma média por hora com cobertura completa."""
     idx = pd.date_range("2007-02-01", periods=2880, freq="min")

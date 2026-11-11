@@ -45,9 +45,11 @@ def figura_perfil_semanal(perfil, saida: str | Path) -> Path:
     return finalize_fig(fig, "Perfil médio semanal", "UCI Household Power", saida)
 
 
-def figura_meses(df, saida: str | Path) -> Path:
+def figura_meses(df, min_cobertura: float, falha_medicao_min: int,
+                 saida: str | Path) -> Path:
     """Desenha small multiples do consumo diário, um painel por mês."""
-    diario = df["Global_active_power"].div(60).resample("D").sum(min_count=1)
+    from lusoenergia.agg import diario as agregar_diario
+    diario = agregar_diario(df, min_cobertura, falha_medicao_min)["kwh"]
     meses = list(diario.groupby(diario.index.to_period("M")))
     colunas = 3
     linhas = (len(meses) + colunas - 1) // colunas
@@ -61,10 +63,11 @@ def figura_meses(df, saida: str | Path) -> Path:
     return finalize_fig(fig, "Consumo diário por mês", "UCI Household Power", saida)
 
 
-def figura_serie_lacunas(df, min_cobertura: float, saida: str | Path) -> Path:
+def figura_serie_lacunas(df, min_cobertura: float, falha_medicao_min: int,
+                         saida: str | Path) -> Path:
     """Desenha energia diária e sombreia dias abaixo da cobertura mínima."""
     from lusoenergia.agg import diario
-    dados = diario(df, min_cobertura)
+    dados = diario(df, min_cobertura, falha_medicao_min)
     fig, ax = plt.subplots(figsize=(14, 4))
     ax.plot(dados.index, dados["kwh"], color="#2878b5", linewidth=0.8)
     for dia in dados.index[dados["cobertura"] < min_cobertura]:

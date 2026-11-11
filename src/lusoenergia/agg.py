@@ -1,5 +1,6 @@
 """Agregações de energia e cobertura temporal."""
 import pandas as pd
+from lusoenergia.quality import gap_runs
 
 
 def energia(df: pd.DataFrame, freq: str) -> pd.DataFrame:
@@ -14,21 +15,35 @@ def energia(df: pd.DataFrame, freq: str) -> pd.DataFrame:
     return pd.DataFrame({"kwh": consumida, "cobertura": observadas.div(esperadas)})
 
 
-def diario(df: pd.DataFrame, min_cobertura: float = 0.8) -> pd.DataFrame:
+def diario(df: pd.DataFrame, min_cobertura: float = 0.8,
+           falha_medicao_min: int | None = None) -> pd.DataFrame:
     """Calcula energia diária e mascara dias abaixo da cobertura mínima."""
+    if falha_medicao_min is None:
+        from lusoenergia.config import carregar_config
+        falha_medicao_min = carregar_config()["qualidade"]["falha_medicao_min"]
     resultado = energia(df, "D")
     resultado.loc[resultado["cobertura"] < min_cobertura, "kwh"] = float("nan")
+    lacunas = gap_runs(df["Global_active_power"])
+    for linha in lacunas.itertuples(index=False):
+        if linha.duracao_min > falha_medicao_min:
+            dias = pd.date_range(pd.Timestamp(linha.inicio).normalize(),
+                                 pd.Timestamp(linha.fim).normalize(), freq="D")
+            resultado.loc[resultado.index.isin(dias), "kwh"] = float("nan")
     return resultado
 
 
-def perfil_diario(df: pd.DataFrame) -> pd.DataFrame:
+def perfil_diario(df: pd.DataFrame, min_cobertura: float = 0.8,
+                  falha_medicao_min: int | None = None) -> pd.DataFrame:
     """Calcula consumo horário médio ao longo dos dias observados."""
     horario = energia(df, "h")
+    dias_validos = diario(df, min_cobertura, falha_medicao_min).dropna(subset=["kwh"]).index
+    horario = horario.loc[horario.index.normalize().isin(dias_validos)]
     return horario.assign(hora=horario.index.hour).groupby("hora").mean()
 
 
-def perfil_semanal(df: pd.DataFrame, min_cobertura: float = 0.8) -> pd.DataFrame:
+def perfil_semanal(df: pd.DataFrame, min_cobertura: float = 0.8,
+                   falha_medicao_min: int | None = None) -> pd.DataFrame:
     """Calcula energia diária média por dia da semana, sem dias incompletos."""
-    dias = diario(df, min_cobertura)
+    dias = diario(df, min_cobertura, falha_medicao_min)
     perfil = dias.assign(dia_semana=dias.index.dayofweek).groupby("dia_semana").mean()
     return perfil.rename_axis("dia_semana")

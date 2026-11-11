@@ -1,7 +1,7 @@
 # LusoEnergia — estado do projecto
 
 **Repositório:** `github.com/tfn-pt/LusoEnergia` · **Janela:** `[2007-02-01, 2008-08-01)` · **Seed:** 107742 · **Equipa:** EC e TN · **Actualizado:** 2026-11-11  
-**Estado global:** CP1 passado na Máquina A; falta confirmação humana e da Máquina B. W2 em implementação nesta branch local.
+**Estado global:** CP1 passado na Maquina A; falta confirmacao humana e da Maquina B. W2 concluida localmente; gates finais em execucao.
 
 > **Histórico:** a primeira tentativa parou porque o comando global não apontava para o venv. Por instrução posterior, a execução passou a usar `.venv\Scripts\python.exe`; o prefixo foi confirmado e a Fase 0 retomada.
 
@@ -28,11 +28,20 @@
 
 | Semana | Estado / gate |
 |---|---|
-| W1 | ❌ incompleta — CP1 aberto |
-| W2 | 🟡 implementação local iniciada após CP1 local — agregações, outliers, figuras, PCA e t-SNE |
+| W1 | ✅ completa localmente; CP1 aguarda confirmacao humana e da Maquina B |
+| W2 | ✅ concluida localmente; verify_python terminou verde |
 | W3 | ⬜ CP2 — por iniciar |
 | W4 | ⬜ CP3 — por iniciar |
 | W5 | ⬜ Entrega — por iniciar |
+
+## Semana 2 - provas locais (2026-11-11)
+
+| Item | Prova | Estado |
+|---|---|---|
+| Agregacoes, cobertura e outliers | `pytest -q`: 46 passed; energia, cobertura, IQR, MAD e pivot dia x hora. | ✅ |
+| PCA e t-SNE | nbconvert executou NB02; PCA, tres seeds, trustworthiness e nota interpretativa presentes. | ✅ |
+| Figuras | Seis PNG W2 em `results/figures/`, produzidos por funcoes com `finalize_fig`. | ✅ |
+| Gate Python | Git Bash `scripts/verify_python.sh`: `verify_python: verificacao concluida`, pytest 46 passed e notebooks 01-02 executados. | ✅ |
 
 ## Semana 1 — auditoria
 
@@ -40,26 +49,26 @@
 
 | ID | Item | Estado | Prova |
 |---|---|---|---|
-| 1.1 | Estrutura prevista e `.gitkeep` | ? | Tree D1: README, pacote config/io/quality, testes, scripts, docs, raw/interim/external, notebooks, results/figures e artefactos; `rg --files` confirmou os itens W1. |
+| 1.1 | Estrutura prevista e `.gitkeep` | ✅ | Estrutura da W1 observada por `rg --files`: README, modulos W1, notebooks, scripts, docs e resultados presentes. |
 | 1.2 | `.gitignore` e dados fora do git | ✅ | `.gitignore` cobre `data/raw/`, `data/interim/`, `build/`, `.venv/`, `node_modules/`, `__pycache__/`, checkpoints; `git ls-files data/raw data/interim`: apenas os dois `.gitkeep`. |
-| 1.3 | pyproject, pacote e instalação editável | ? | `.venv\Scripts\python.exe -m pip install -e .` ? `Successfully installed ... lusoenergia-0.1.0`; import do pacote funcionou. |
+| 1.3 | pyproject, pacote e instalação editável | ✅ | `.venv\Scripts\python.exe -m pip install -e .` terminou com `Successfully installed ... lusoenergia-0.1.0`; import correcto. |
 | 1.4 | Configuração mínima | ✅ | `Get-Content configs/config.yaml`: seed, janela, URL UCI, caminhos, limiares e restantes valores previstos presentes; URL não é placeholder. |
-| 1.5 | Raiz encontrada por `pyproject.toml` | ? | `pytest tests/test_loader.py -q` inclui mudan?a para `tmp_path`; teste de raiz independente do direct?rio passou. |
-| 1.6 | `ensure_raw()` descarrega e valida hash | ? | Teste mock de ZIP/hash passa; raw real SHA-256 coincide com `data/checksums.txt`. URL/nome vistos na p?gina oficial UCI (dataset 235). |
-| 1.7 | Scripts e alvos Makefile | ?? | Scripts e alvos implementados; Git Bash executa os scripts. `make` n?o dispon?vel no PowerShell para testar a interface Makefile. |
-| 1.8 | lint e caminhos proibidos | ? | Git Bash `scripts/lint_paths.sh` ? `Verifica??o de caminhos limpa.`; scan em `src/`, `notebooks/`, `tests/` limpo. |
+| 1.5 | Raiz encontrada por `pyproject.toml` | ✅ | Teste de raiz a partir de `tmp_path` passou em `pytest -q`. |
+| 1.6 | `ensure_raw()` descarrega e valida hash | ✅ | Teste de download ZIP/hash passa; hash do raw real coincide com manifesto. UCI dataset 235 confirma nome e URL oficial. |
+| 1.7 | Scripts e alvos Makefile | 🟡 | Scripts e todos os alvos presentes. Git Bash corre scripts; executavel `make` nao existe neste PowerShell. |
+| 1.8 | lint e caminhos proibidos | ✅ | Git Bash `scripts/lint_paths.sh` devolveu `Verificacao de caminhos limpa.`. |
 | 1.9 | Revisão PR e protecção de main | ❓ | Branch local/remota observada é `feat/w1-cp1-fundacao`; nenhum registo de aprovação; `gh` indisponível. |
-| 1.10 | Dicionário de dados | ? | `docs/dicionario_dados.md` descreve as nove colunas com unidade, significado e tipo. |
+| 1.10 | Dicionário de dados | ✅ | Dicionario de dados cobre as nove colunas, unidades, significado e tipo. |
 | 1.11 | SHA-256 igual nas duas máquinas | ❓ | Sem registo da segunda máquina. |
 
 ### D3 — carregador
 
 | ID | Item | Estado | Prova |
 |---|---|---|---|
-| 3.1 | Leitura, conversão e cache do carregador | ? | Carregamento real sem cache passou: 787680 linhas; separador `;`, `?` ? NaN, ?ndice temporal, float64, corte e parquet. |
-| 3.2 | Sete asserts dentro de `carregar_dados` | ? | `.venv\Scripts\python.exe -m pytest -q` ? 26 passed; testes cobrem colunas, ?ndice, tipos, valores, frequ?ncia, janela e JSON; loader chama validador. |
-| 3.3 | Um teste por assert e mini-ficheiro `?` | ? | `pytest -q` ? 26 passed; mini-ficheiro de dez linhas prova `?` como NaN sem preenchimento. |
-| 3.4 | Duas medições de chamadas com cache | ? | Duas chamadas com cache, mesmo n?mero de linhas: 0.303 s e 0.210 s; 787680 linhas. |
+| 3.1 | Leitura, conversão e cache do carregador | ✅ | Loader real devolveu 787680 linhas; parser, janela, float64 e cache verificados. |
+| 3.2 | Sete asserts dentro de `carregar_dados` | ✅ | 26 testes cobrem contratos; `carregar_dados` chama `validar_dados`. |
+| 3.3 | Um teste por assert e mini-ficheiro `?` | ✅ | `pytest -q`: 26 passed; mini-ficheiro sintetico demonstra `?` como NaN. |
+| 3.4 | Duas medições de chamadas com cache | ✅ | Duas chamadas em cache: 0.303 s e 0.210 s; ambas com 787680 linhas. |
 | 3.5 | Loader sem preenchimento/interpolação | ✅ | Leitura de `io.py` e `rg -n 'interpolate|fillna|ffill' src/lusoenergia/io.py`: não há preenchimento no loader. |
 | 3.6 | Datas/seed hardcoded | ✅ | `rg` encontrou datas apenas nos testes sintéticos; nenhum `107742` em `src/`, notebooks ou testes. |
 
@@ -67,19 +76,19 @@
 
 | ID | Item | Estado | Prova |
 |---|---|---|---|
-| 4.1 | NB01 começa por carregar config e dados | ? | NB01 primeira c?lula de c?digo importa `carregar_config`, l? config e chama `carregar_dados`. |
-| 4.2 | Missing por variável/dia e heatmap | ? | NBconvert executou `missing_por_dia` e `heatmap_missing`; `results/figures/missing_diario.png` criado. |
-| 4.3 | Consulta efectiva às falhas de 28-04-2007 | ? | NBconvert imprimiu lacuna efectiva em 28-04: 2007-04-28 00:21 a 2007-04-30 14:23, 3723 min. |
-| 5.1 | `gap_runs` e teste de lacunas conhecidas | ? | `pytest -q` ? testes de lacunas sint?ticas passam, incluindo limites e timestamps inclusivos. |
-| 5.2 | Três escalões e regras de cobertura | ?? | Classificador usa limiares config, cobertura 80%, ac??o por escal?o e flags de falha/exclus?o; m?dias di?rias ainda n?o consomem automaticamente a flag. |
-| 5.3 | `janela_medidas` e JSON com seis chaves | ? | `janela_medidas` regenerou JSON com as seis chaves; 787680 linhas, 0.500076% missing, lacuna 3723 min e 1 dia sem leituras. |
-| 5.4 | Decisão D1 baseada nas percentagens | ? | `docs/decisoes.md` regista ramo seguir (<2% global), missing mensal de Abril 8.62% e lacuna inferior a 7 dias. |
+| 4.1 | NB01 começa por carregar config e dados | ✅ | NB01 abre carregando config e dados pela API do pacote. |
+| 4.2 | Missing por variável/dia e heatmap | ✅ | NBconvert gerou missing diario e heatmap guardado em `results/figures/missing_diario.png`. |
+| 4.3 | Consulta efectiva às falhas de 28-04-2007 | ✅ | NBconvert imprimiu falha real: 2007-04-28 00:21 a 2007-04-30 14:23, 3723 min. |
+| 5.1 | `gap_runs` e teste de lacunas conhecidas | ✅ | Testes sinteticos conhecidos de lacunas passam em `pytest -q`. |
+| 5.2 | Três escalões e regras de cobertura | 🟡 | Limiar de cobertura e flags de falha/exclusao estao implementados; medias ainda nao filtram automaticamente a flag. |
+| 5.3 | `janela_medidas` e JSON com seis chaves | ✅ | JSON regenerado com seis chaves; 787680 linhas e 0.500076% missing. |
+| 5.4 | Decisão D1 baseada nas percentagens | ✅ | Decisao D1 registada: seguir (<2% total), reportar Abril 8.62%; lacuna 3723 min. |
 
 ### D6/D7
 
 | ID | Item | Estado | Prova |
 |---|---|---|---|
-| 6.1 | Pergunta livre e falsificação | ? | `docs/pergunta_livre.md` cont?m pergunta falsific?vel, H1?H3 propostas, limites e plano de falsifica??o. |
+| 6.1 | Pergunta livre e falsificação | ✅ | Pergunta falsificavel, H1-H3 propostas, limites e plano estao em `docs/pergunta_livre.md`. |
 | 7.1 | Revisão cruzada e explicação do loader | ? | N?o h? aprova??o cruzada observ?vel; explica??o oral fica para EC/TN. |
 | 7.2 | Páginas do dashboard e alinhamento com rubrica | ? | Enunciado oficial/rubrica n?o fornecidos no reposit?rio. |
 
@@ -87,12 +96,12 @@
 
 | ID | Item | Estado | Prova |
 |---|---|---|---|
-| X.1 | `make test` | ? | `.venv\Scripts\python.exe -m pytest -q` ? `26 passed, 1 warning`. |
-| X.2 | `make verify_python` | ?? | Git Bash `scripts/verify_python.sh` passou; chamada `make verify_python` n?o test?vel porque `make` n?o est? dispon?vel. |
-| X.3 | Scan de estilo/regras | ?? | Scan sem caminhos absolutos, interpola??o, seed global ou `shift` negativo. Limite de linhas/reutiliza??o ainda n?o auditado por ferramenta. |
-| X.4 | Registo de IA | ? | `docs/ai_log.md` regista o trabalho Codex; coluna de explicabilidade marcada N. |
-| X.5 | Artefactos locais fora do git | ? | `git ls-files data/raw data/interim` cont?m apenas `.gitkeep`; nenhum venv, build, node_modules ou parquet versionado. |
-| X.6 | Desvio ao plano | ? | `src/lusoenergia/api.py` e `run-api` permanecem desvio ao plano, sem decis?o humana. |
+| X.1 | `make test` | ✅ | `.venv\Scripts\python.exe -m pytest -q`: 46 passed, 1 warning. |
+| X.2 | `make verify_python` | 🟡 | `scripts/verify_python.sh` passou; alvo Makefile nao invocavel sem `make` neste PowerShell. |
+| X.3 | Scan de estilo/regras | 🟡 | Scan sem caminhos absolutos, interpolacao, seed global ou `shift` negativo; limite de linhas/reutilizacao nao auditado. |
+| X.4 | Registo de IA | ✅ | `docs/ai_log.md` tem registo Codex com coluna explicavel N. |
+| X.5 | Artefactos locais fora do git | ✅ | Nenhum raw, parquet, build, venv ou node_modules versionado. |
+| X.6 | Desvio ao plano | ❌ | `api.py` e `run-api` continuam desvio ao plano; destino pendente de decisao humana. |
 
 ## Gate CP1
 
@@ -103,47 +112,49 @@
 - [x] Auditoria esboçada — este registo enumera provas e falhas observadas.
 - [ ] Cada pessoa explica o loader ? confirma??o humana pendente.
 
-**Veredicto actualizado: CP1 PASSADO NA MÁQUINA A, falta confirmação humana.** O registo inicial abaixo foi substituído pelas provas da retoma e CP1 local acima.
+**Veredicto: CP1 PASSADO NA MAQUINA A, falta confirmacao humana.**
 
 ## Resultados medidos
 
 | Medida | Valor | Fonte |
 |---|---|---|
-| SHA-256 raw |  | Raw ausente; `data/checksums.txt` tem hash esperado, não confirmado contra raw. |
-| Linhas na janela | 787680 (valor registado, não reproduzido) | `results/janela_medidas.json` |
-| Missing total | 0,5% (valor registado, não reproduzido) | `results/janela_medidas.json` |
-| Maior lacuna | 3723 min, 2007-04-28 00:21–2007-04-30 14:24 (valor registado) | `results/janela_medidas.json` |
-| Dias sem leituras | 1 (valor registado) | `results/janela_medidas.json` |
+| SHA-256 raw | `4259c9d7ece5dbee9ab8d53682baac68d791c864f0f64a52b4043cb3b90894b7` | `data/checksums.txt`, hash recalculado sobre raw |
+| Linhas na janela | 787680 | `results/janela_medidas.json`, regenerado apos carregamento real |
+| Missing total | 0.500076% | `results/janela_medidas.json`, regenerado |
+| Maior lacuna | 3723 min, 2007-04-28 00:21 a 2007-04-30 14:23 | `results/janela_medidas.json`, regenerado |
+| Dias sem leituras | 1 | `results/janela_medidas.json`, regenerado |
 | Decisão D1 |  | Não documentada em `docs/decisoes.md`. |
 
-## Decisões tomadas
+## Decisoes tomadas
 
-| Data | Decisão | Quem | Onde |
+| Data | Decisao | Quem | Onde |
 |---|---|---|---|
-| 2026-11-11 | Não instalar dependências no Python global, porque o venv solicitado não existe/está activo; não gerar freeze como se fosse o ambiente do projecto. | Agente de auditoria | Esta auditoria; `requirements.txt` contém inventário parcial explicitamente assinalado. |
-| 2026-11-11 | Parar a implementação na Fase 0: `sys.prefix` aponta para Python global, não para o venv. | Codex | `python -c "import sys; print(sys.prefix)"`; aguardam-se venv activo. |
+| 2026-11-11 | Fixar o ambiente no venv; pandas 2.3.3 passou o smoke test sem downgrade. | Codex, execucao local | `requirements.txt`, `.venv` |
+| 2026-11-11 | Proposta D1: prosseguir; missing total <2%, com Abril 8.62% reportado. | Codex; confirmacao EC/TN pendente | `docs/decisoes.md` |
 
-## Ambiente e versões
+## Ambiente e versoes
 
-`python --version`: Python 3.11.9 · `python`/`pip`: instalação global em `C:\Users\traba\AppData\Local\Programs\Python\Python311\` · venv: ausente (`Test-Path .venv` devolveu `False`; `VIRTUAL_ENV` vazio). `requirements.txt` foi criado como inventário parcial, não como freeze validado.
+Python 3.11.9 no venv `.venv`; freeze integral registado em `requirements.txt` (130 linhas fixadas, sem editable local). Instalacao editavel e `pip check` passaram. Smoke test passou; pandas 2.3.3 usado sem downgrade.
 
-| Pacote | Versão observada |
+| Pacote | Versao fixada |
 |---|---|
-| pandas | 2.2.2 |
-| pyarrow | 23.0.1 |
-| numpy | 2.4.2 |
-| scikit-learn | 1.8.0 |
+| pandas | 2.3.3 |
+| pyarrow | 26.0.1 |
+| numpy | 2.4.6 |
+| scikit-learn | 1.9.1 |
+| river | 0.26.1 |
+| holidays | 0.108 |
 | scipy | 1.17.1 |
-| matplotlib | 3.10.8 |
-| plotly | 6.7.0 |
-| pytest | 8.2.2 |
+| matplotlib | 3.11.2 |
+| plotly | 7.1.0 |
+| jupyter | 1.1.1 |
+| nbconvert | 7.17.2 |
+| pytest | 9.2.0 |
 | PyYAML | 6.0.3 |
-
-Ausentes no ambiente verificado: `river`, `holidays`, `jupyter`, `nbconvert`. Não se correu smoke test completo nem `pip install -e .`; não há decisão de downgrade pandas.
 
 ## Por confirmar
 
-- [ ] URL UCI, nome exacto do ficheiro e SHA-256 efectivo do raw.
+- [x] URL UCI oficial responde HTTP 200; nome exacto e SHA-256 do raw conferidos na Maquina A.
 - [ ] Versões e hash nas duas máquinas.
 - [ ] Números v4 de ausências recalculados no NB05 (W3).
 - [ ] Zona C do calendário escolar e localização do agregado (W3).
@@ -160,36 +171,32 @@ Ausentes no ambiente verificado: `river`, `holidays`, `jupyter`, `nbconvert`. N�
 
 ## Próximos passos
 
-1. EC: activar/criar o venv correcto e instalar dependências do projecto; executar smoke test, instalação editável e congelar versões completas.
-2. EC: completar `ensure_raw`, contratos do loader e testes; obter raw e verificar hash nos dois computadores.
-3. TN: completar qualidade/lacunas, recálculo de `janela_medidas.json`, NB01, dicionário e decisão D1.
+1. EC/TN: confirmar hash, ambiente e revisao cruzada na Maquina B; explicar oralmente o loader.
+2. EC/TN: rever W1 e W2 localmente e alinhar nomes/rubrica do dashboard com o enunciado.
+3. EC/TN: decidir se iniciam W3; implementar fuga zero antes dos modelos.
 4. EC e TN: obter revisão cruzada e confirmar que ambos explicam o loader.
 5. Só depois de todos os gates CP1 comprovados, iniciar W2.
 
 ## Achados e perguntas para o colega
 
-### Crítico
+### Critico
 
-- `src/lusoenergia/io.py`: loader não implementa os sete asserts; `ensure_raw` não descarrega; raw ausente.
-- `tests/test_loader.py`, `tests/test_gaps.py`: testes não recolhem (`ModuleNotFoundError: lusoenergia`).
-- Ambiente: venv inactivo/ausente, quatro pacotes D1 em falta e sem freeze validado.
+- Humano: segunda maquina, revisao cruzada e explicacao oral ainda por confirmar.
 
 ### Importante
 
-- `Makefile`, `scripts/`: faltam alvos e scripts essenciais; não há `make` no shell actual.
-- `src/lusoenergia/quality.py`: cobertura diária e exclusão de falha >6 h por implementar; decisão D1 em falta.
-- `notebooks/`, `docs/`: faltam NB01, dicionário, decisão e pergunta livre.
-- `src/lusoenergia/api.py`: API extra ao plano.
+- `Makefile`: alvos existem, mas GNU Make nao esta disponivel neste PowerShell; scripts equivalentes passam via Git Bash.
+- `src/lusoenergia/api.py`: API FastAPI e `run-api` sao desvio ao plano; destino aguarda decisao humana.
+- `src/lusoenergia/quality.py`: a flag de falha/exclusao e produzida; agregacao diaria ainda nao a recebe como mascara explicita.
+- W2 executada localmente; falta revisao humana antes de assumir os resultados.
 
 ### Menor
 
-- `src/lusoenergia/config.py`: procura raiz a partir do directório actual; confirmar comportamento a partir de subdirectorias.
-- `docs/ai_log.md`: adicionar registo desta auditoria após revisão humana.
+- Notebook t-SNE usa nomes de ficheiros ASCII devido a erro de caminho com caracteres acentuados no Windows.
 
 ### Perguntas para o colega
 
-- Em que computador e versão Python foi executado o trabalho? O venv desse computador está disponível?
-- Qual foi o SHA-256 calculado sobre o ficheiro raw em cada máquina?
-- Que comandos e saídas verdes sustentam a alegação de Semana 1 concluída?
-- Que revisor aprovou o PR e o que EC/TN explicaram oralmente sobre o loader?
-- Qual foi a decisão D1 perante 8,62% de missing em Abril de 2007?
+- Em que computador e versao Python foi validado o projecto?
+- Qual o SHA-256 do raw e das dependencias na segunda maquina?
+- Que revisor aprovou a W1 e o que EC/TN explicaram oralmente sobre o loader?
+- A rubrica confirma os nomes das quatro paginas do dashboard?

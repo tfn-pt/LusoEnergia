@@ -42,7 +42,7 @@ def test_figura_meses_grava_small_multiples(tmp_path):
     """Guarda painéis mensais de uma série com mais de um mês."""
     idx = pd.date_range("2007-02-01", "2007-03-02 23:59", freq="min")
     df = pd.DataFrame({"Global_active_power": [0.06] * len(idx)}, index=idx)
-    assert figura_meses(df, tmp_path / "meses.png").exists()
+    assert figura_meses(df, 0.8, 360, tmp_path / "meses.png").exists()
 
 
 def test_figura_serie_lacunas_grava(tmp_path):
@@ -51,7 +51,7 @@ def test_figura_serie_lacunas_grava(tmp_path):
     valores = [0.06] * len(idx)
     valores[:500] = [float('nan')] * 500
     df = pd.DataFrame({"Global_active_power": valores}, index=idx)
-    assert figura_serie_lacunas(df, 0.8, tmp_path / "lacunas.png").exists()
+    assert figura_serie_lacunas(df, 0.8, 360, tmp_path / "lacunas.png").exists()
 
 
 def test_figura_pca_grava(tmp_path):
