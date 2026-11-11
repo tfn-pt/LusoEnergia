@@ -32,7 +32,7 @@
 | W1 | ✅ completa localmente; CP1 aguarda confirmacao humana e da Maquina B |
 | W2 | ✅ concluida localmente; verify_python terminou verde |
 | W3 | ✅ concluída localmente; `verify_python` verde para NB01–NB03 e NB05; `run_final` desativado; limiares de ausências são propostas por validar |
-| W4 | 🟡 parcial: seleção, sinais, replay, NB04 e contratos JSON; grelha bloqueada porque 100 injeções separadas ≥7 dias não cabem na janela |
+| W4 | 🟡 parcial: seleção, sinais, replay, NB04 e contratos JSON; injeção agora configurada para 70 (14/fator) dentro da janela; grelha e artefactos finais em curso |
 | W5 | ⬜ Entrega — por iniciar |
 
 ## Semana 2 - provas locais (2026-11-11)
@@ -72,9 +72,13 @@ Os valores da secção `ausencias` da configuração são propostas a validar na
 | IO de resultados | `.venv\Scripts\python.exe -m pytest -q tests/test_resultados.py` → `1 passed`; round-trip JSON conserva os valores e hash de configuração. | ✅ |
 | Gate local de testes | Git Bash `scripts/verify_python.sh` → `91 passed, 1 warning`; NB01–NB05 executados; `verify_python: verificação concluída`; lint limpo. | ✅ |
 | Contratos JSON | `.venv\Scripts\python.exe -m pytest -q tests/test_artifacts.py` → `7 passed`; KPIs P1, previsto vs. real/erro por período P3 e n_alarmes P4 incluídos. | ✅ contrato; geração pendente |
-| Grelha de anomalias e alarmes | Janela: 547 dias; kWh/noite observados: 544; máximo a cada 7 dias: 79, pedido: 100. Aguardamos decisão para usar raw fora da janela ou alterar n/espaçamento. | ❌ bloqueado por incompatibilidade medida |
-| Artefactos finais dashboard | Geração depende da grelha de alarmes e da resolução da incompatibilidade. | ⬜ |
-| Configuração W4 | `janela_dias=7` e `ewma_alpha=0.3` mantidos; autorizado alterar depois de grelha medida e seleção objetiva. | 🟡 aguarda grelha |
+| Capacidade da janela para a grelha | Diário real: 547 dias, 544 com kWh/noite; máximo de 79 datas observadas espaçadas ≥7 dias. Decisão posterior fixa N=70 para manter margem; ver prova da injeção abaixo. | ✅ medido e resolvido por decisão do grupo |
+| Injeção revista | `.venv\Scripts\python.exe`: N=70; fatores `{0.5:14, 0.7:14, 1.3:14, 1.5:14, 2.0:14}`; espaçamento mínimo 7 dias; todas as datas dentro da janela. | ✅ decisão do grupo; desvio à Bíblia registado em `docs/decisoes.md` |
+| Recall e IC de Wilson por fator | `.venv\Scripts\python.exe -m pytest -q tests/test_drift.py` → `6 passed`; execução real reportou 14 injeções por fator. Reportar n pequeno no NB04/relatório. | ✅ componente |
+| Grelha de anomalias e alarmes | Restrição 100 resolvida pela decisão de reduzir para 70; falta calcular grelha de janela/limiar e falsos alarmes mensais. | 🟡 em curso |
+| Artefactos finais dashboard | Geração final depende dos resultados da grelha. | ⬜ |
+| Configuração W4 | `janela_dias=7` e `ewma_alpha=0.3` mantidos até seleção por prova depois da grelha. | 🟡 |
+| Gate após redução da injeção | `.venv\Scripts\python.exe -m pytest -q` → `92 passed, 1 warning in 25.77s`; Git Bash `scripts/lint_paths.sh` → `Verificação de caminhos limpa.` | ✅ |
 
 ## Padrão observado para drill-down
 

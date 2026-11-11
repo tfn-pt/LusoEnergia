@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from lusoenergia.drift import (sinais_abc, correr_adwin, injetar_anomalias,
-                               zscore_janela)
+                               zscore_janela, recall_por_fator)
 
 
 def test_sinais_abc_separam_perfil_semanal_e_lag_sete_dias():
@@ -54,3 +54,17 @@ def test_injetar_anomalias_rejeita_janela_curta_para_cem_injecoes():
     with pytest.raises(ValueError, match="são pedidos 100"):
         injetar_anomalias(pd.Series(1.0, index=idx), rng=np.random.default_rng([107742, 7]),
                            fatores=[0.5, 0.7, 1.3, 1.5, 2.0])
+
+
+def test_recall_por_fator_devolve_ic_wilson_e_n_pequeno():
+    """Calcula recall e intervalo Wilson para cada um dos cinco fatores."""
+    linhas = []
+    for fator in (0.5, 0.7, 1.3, 1.5, 2.0):
+        for dia in pd.date_range("2007-02-01", periods=14, freq="14D"):
+            linhas.append({"fator": fator, "data": dia})
+    injecoes = pd.DataFrame(linhas)
+    alarmes = pd.DatetimeIndex(injecoes.loc[injecoes.index % 2 == 0, "data"])
+    resultado = recall_por_fator(alarmes, injecoes)
+    assert len(resultado) == 5
+    assert all(linha["n"] == 14 and 0 <= linha["ic95_inferior"] <= linha["recall"]
+               <= linha["ic95_superior"] <= 1 for linha in resultado)

@@ -2,6 +2,7 @@
 import numpy as np
 import pandas as pd
 from river import drift
+from lusoenergia.ausencias import wilson
 
 
 def sinais_abc(serie: pd.Series) -> pd.DataFrame:
@@ -60,7 +61,9 @@ def injetar_anomalias(serie: pd.Series, n: int = 100, *, rng,
     if len(candidatos) < n:
         raise ValueError(f"Há {len(candidatos)} dias separados por sete dias; são pedidos {n}.")
     datas = pd.DatetimeIndex(rng.choice(candidatos, size=n, replace=False)).sort_values()
-    multiplicadores = np.resize(np.asarray(fatores, dtype=float), n)
+    if n % len(fatores):
+        raise ValueError("n tem de ser divisível pelo número de fatores.")
+    multiplicadores = np.repeat(np.asarray(fatores, dtype=float), n // len(fatores))
     multiplicadores = rng.permutation(multiplicadores)
     alterada = serie.copy()
     valores = alterada.loc[datas].to_numpy(dtype=float) * multiplicadores
@@ -68,3 +71,18 @@ def injetar_anomalias(serie: pd.Series, n: int = 100, *, rng,
     registo = pd.DataFrame({"data": datas, "fator": multiplicadores,
                             "real": serie.loc[datas].to_numpy(), "anomalia": valores})
     return alterada, registo
+
+
+def recall_por_fator(alarmes: pd.DatetimeIndex, injecoes: pd.DataFrame) -> list[dict]:
+    """Resume recall por fator, considerando deteção até um dia da injeção."""
+    linhas = []
+    for fator, grupo in injecoes.groupby("fator", sort=True):
+        detetadas = grupo["data"].map(
+            lambda data: (alarmes - pd.Timestamp(data)).to_series().abs().le(
+                pd.Timedelta(days=1)).any())
+        k, n = int(detetadas.sum()), len(grupo)
+        inferior, superior = wilson(k, n)
+        linhas.append({"fator": float(fator), "k": k, "n": n,
+                       "recall": k / n, "ic95_inferior": inferior,
+                       "ic95_superior": superior})
+    return linhas
