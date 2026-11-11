@@ -17,18 +17,32 @@ def energia(df: pd.DataFrame, freq: str) -> pd.DataFrame:
 
 def diario(df: pd.DataFrame, min_cobertura: float = 0.8,
            falha_medicao_min: int | None = None) -> pd.DataFrame:
-    """Calcula energia diária e mascara dias abaixo da cobertura mínima."""
+    """Agrega kWh, submedidas, noite e tensão, mascarando dias inválidos."""
     if falha_medicao_min is None:
         from lusoenergia.config import carregar_config
         falha_medicao_min = carregar_config()["qualidade"]["falha_medicao_min"]
     resultado = energia(df, "D")
-    resultado.loc[resultado["cobertura"] < min_cobertura, "kwh"] = float("nan")
+    extras = {
+        "cozinha_kwh": ("Sub_metering_1", 1000),
+        "lavandaria_kwh": ("Sub_metering_2", 1000),
+        "aquecimento_kwh": ("Sub_metering_3", 1000),
+        "tensao_media": ("Voltage", 1),
+    }
+    for destino, (origem, divisor) in extras.items():
+        if origem in df:
+            medida = df[origem].div(divisor)
+            resultado[destino] = medida.resample("D").sum(min_count=1) if divisor == 1000 else medida.resample("D").mean()
+    if "Global_active_power" in df:
+        noite = df.loc[df.index.hour < 6, "Global_active_power"].div(60)
+        resultado["noite_kwh"] = noite.resample("D").sum(min_count=1)
+    invalidos = resultado["cobertura"] < min_cobertura
     lacunas = gap_runs(df["Global_active_power"])
     for linha in lacunas.itertuples(index=False):
         if linha.duracao_min > falha_medicao_min:
             dias = pd.date_range(pd.Timestamp(linha.inicio).normalize(),
                                  pd.Timestamp(linha.fim).normalize(), freq="D")
-            resultado.loc[resultado.index.isin(dias), "kwh"] = float("nan")
+            invalidos |= resultado.index.isin(dias)
+    resultado.loc[invalidos, resultado.columns != "cobertura"] = float("nan")
     return resultado
 
 

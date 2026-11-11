@@ -51,3 +51,17 @@ def test_perfil_semanal_tem_sete_dias():
     perfil = perfil_semanal(df, min_cobertura=0.8)
     assert len(perfil) == 7
     assert np.allclose(perfil["kwh"], 1.44)
+
+
+def test_diario_agrega_submedidas_noite_e_tensao():
+    """Produz colunas diárias do contrato com unidades indicadas."""
+    idx = pd.date_range("2007-02-01", periods=1440, freq="min")
+    df = pd.DataFrame({"Global_active_power": 0.06, "Sub_metering_1": 60,
+                       "Sub_metering_2": 120, "Sub_metering_3": 180,
+                       "Voltage": 230.0}, index=idx)
+    resultado = diario(df)
+    assert np.isclose(resultado.loc[idx[0].normalize(), "cozinha_kwh"], 86.4)
+    assert np.isclose(resultado.loc[idx[0].normalize(), "lavandaria_kwh"], 172.8)
+    assert np.isclose(resultado.loc[idx[0].normalize(), "aquecimento_kwh"], 259.2)
+    assert np.isclose(resultado.loc[idx[0].normalize(), "noite_kwh"], 0.36)
+    assert resultado.loc[idx[0].normalize(), "tensao_media"] == 230.0
