@@ -12,3 +12,10 @@ def energia(df: pd.DataFrame, freq: str) -> pd.DataFrame:
     observadas = presente.resample(freq).sum().reindex(consumida.index, fill_value=0)
     esperadas = pd.Series(1, index=indice).resample(freq).sum().reindex(consumida.index)
     return pd.DataFrame({"kwh": consumida, "cobertura": observadas.div(esperadas)})
+
+
+def diario(df: pd.DataFrame, min_cobertura: float = 0.8) -> pd.DataFrame:
+    """Calcula energia diária e mascara dias abaixo da cobertura mínima."""
+    resultado = energia(df, "D")
+    resultado.loc[resultado["cobertura"] < min_cobertura, "kwh"] = float("nan")
+    return resultado

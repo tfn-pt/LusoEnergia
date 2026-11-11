@@ -1,7 +1,7 @@
 """Testes de agregação sintética de consumo."""
 import numpy as np
 import pandas as pd
-from lusoenergia.agg import energia
+from lusoenergia.agg import energia, diario
 
 
 def test_energia_dia_de_60_watts():
@@ -11,3 +11,13 @@ def test_energia_dia_de_60_watts():
     diario = energia(df, "D")
     assert diario.iloc[0]["kwh"] == 1.44
     assert diario.iloc[0]["cobertura"] == 1.0
+
+
+def test_diario_mascara_dia_com_70_por_cento_de_cobertura():
+    """Devolve energia NaN quando só 70% das leituras são válidas."""
+    idx = pd.date_range("2007-02-01", periods=1440, freq="min")
+    valores = np.full(1440, 0.06)
+    valores[:432] = np.nan
+    resultado = diario(pd.DataFrame({"Global_active_power": valores}, index=idx), 0.8)
+    assert resultado.iloc[0]["cobertura"] == 0.7
+    assert pd.isna(resultado.iloc[0]["kwh"])
