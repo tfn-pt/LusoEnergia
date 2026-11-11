@@ -1,7 +1,7 @@
 """Testes sintéticos para métricas da pergunta livre."""
 import numpy as np
 import pytest
-from lusoenergia.ausencias import wilson, referencia_normal
+from lusoenergia.ausencias import wilson, referencia_normal, detetar_episodios
 import pandas as pd
 
 
@@ -31,3 +31,17 @@ def test_referencia_normal_mediana_centrada_resiste_pico():
     ref = referencia_normal(df)
     assert ref.loc[idx[50], "ref_kwh"] == 10.0
     assert ref.loc[idx[50], "ref_p95_kwh"] == 2.0
+
+
+def test_detetar_episodios_com_limites_configurados():
+    """Sinaliza três dias consecutivos com ambas as razões abaixo do limite."""
+    idx = pd.date_range("2007-02-01", periods=101, freq="D")
+    diario = pd.DataFrame({"kwh": [10.0] * 101, "p95_kwh": [4.0] * 101}, index=idx)
+    diario.iloc[50:53, diario.columns.get_loc("kwh")] = 5.0
+    diario.iloc[50:53, diario.columns.get_loc("p95_kwh")] = 2.0
+    cfg = {"ausencias": {"razao_media_max": 0.7, "p95_max": 0.6,
+                         "n_min_dias": 3, "tolerancia_dias": 1}}
+    episodios = detetar_episodios(diario, cfg)
+    assert len(episodios) == 1
+    assert episodios.iloc[0]["n_dias"] == 3
+    assert episodios.iloc[0]["inicio"] == idx[50]
