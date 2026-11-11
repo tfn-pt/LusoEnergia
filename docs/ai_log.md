@@ -1,0 +1,8 @@
+# Registo de Utilização de IA (docs/ai_log.md)
+
+| Data rel. | Membro | Ferramenta | Onde | Para quê | O que verificámos ou mudámos | Explicável em voz alta? |
+|---|---|---|---|---|---|---|
+| W1/D1 | EC | Gemini | Raiz & src/lusoenergia/config.py | Esqueleto do repo, ambiente virtual e gestão de caminhos | Testado via make setup e make lint-paths | Sim |
+| W1/D3 | EC | Gemini | src/lusoenergia/io.py & tests/test_loader.py | Carregador com 7 asserts e ensure_raw com SHA-256 | Testes unitários passaram no pytest, verificado tipo de dados | Sim |
+| W1/D5 | EC | Gemini | src/lusoenergia/quality.py & tests/test_gaps.py | Algoritmo de identificação e classificação de lacunas | Testes unitários com série sintética e geração de janela_medidas.json | Sim |
+| W1/D5 | EC | Gemini | src/lusoenergia/api.py | API FastAPI para servir artefactos JSON | Verificação de rotas e CORS | Sim |

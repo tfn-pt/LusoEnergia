@@ -1,0 +1,12 @@
+pyproject.toml
+src/lusoenergia/__init__.py
+src/lusoenergia/api.py
+src/lusoenergia/config.py
+src/lusoenergia/io.py
+src/lusoenergia/quality.py
+src/lusoenergia.egg-info/PKG-INFO
+src/lusoenergia.egg-info/SOURCES.txt
+src/lusoenergia.egg-info/dependency_links.txt
+src/lusoenergia.egg-info/requires.txt
+src/lusoenergia.egg-info/top_level.txt
+tests/test_gaps.py

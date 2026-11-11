@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lusoenergia"
+version = "0.1.0"
+description = "Projeto de Análise de Dados LusoEnergia"
+authors = [{ name = "EC & TN" }]
+dependencies = [
+    "pandas>=2.2.0,<3.0.0",
+    "pyarrow",
+    "numpy",
+    "scikit-learn",
+    "river",
+    "holidays",
+    "scipy",
+    "matplotlib",
+    "plotly",
+    "jupyter",
+    "nbconvert",
+    "pytest",
+    "pyyaml",
+    "fastapi",
+    "uvicorn"
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

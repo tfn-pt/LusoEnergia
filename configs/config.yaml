@@ -1,0 +1,30 @@
+seed: 107742
+janela:
+  inicio: "2007-02-01"
+  fim_exclusivo: "2008-08-01"
+dados:
+  raw_url: "https://archive.ics.uci.edu/static/public/235/individual+household+electric+power+consumption.zip"
+  raw_ficheiro: "data/raw/household_power_consumption.txt"
+  cache_parquet: "data/interim/minuto.parquet"
+qualidade:
+  ffill_max_min: 5
+  falha_medicao_min: 360
+  cobertura_diaria_min: 0.80
+previsao:
+  n_splits: 5
+  gap: 0
+  baseline_lag: 7
+stream:
+  janela_dias: 7
+  ewma_alpha: 0.3
+  tol: 1.0e-9
+ausencias:
+  razao_media_max: 0.7
+  p95_max: 0.6
+  n_min_dias: 3
+  tolerancia_dias: 1
+  excluir_dias_divisao: 45
+  leaks_min: [0, 30, 120, 300, 480]
+  divisao:
+    afinacao_fim: "2007-10-31"
+  run_final: false
