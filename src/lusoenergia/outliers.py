@@ -7,3 +7,15 @@ def iqr_flags(serie: pd.Series, k: float = 1.5) -> pd.Series:
     q1, q3 = serie.quantile([0.25, 0.75])
     amplitude = q3 - q1
     return ((serie < q1 - k * amplitude) | (serie > q3 + k * amplitude)).fillna(False)
+
+
+def z_robusto(serie: pd.Series) -> pd.Series:
+    """Calcula z-score robusto por mediana e MAD, sem alterar a série."""
+    mediana = serie.median()
+    mad = (serie - mediana).abs().median()
+    if pd.isna(mad):
+        return pd.Series(float("nan"), index=serie.index, name=serie.name)
+    if mad == 0:
+        delta = serie - mediana
+        return delta.map(lambda x: 0.0 if x == 0 else float("inf") * (1 if x > 0 else -1))
+    return 0.6745 * (serie - mediana) / mad

@@ -1,6 +1,6 @@
 """Testes de sinalização sem remoção de valores."""
 import pandas as pd
-from lusoenergia.outliers import iqr_flags
+from lusoenergia.outliers import iqr_flags, z_robusto
 
 
 def test_iqr_flags_sinaliza_sem_alterar_serie():
@@ -9,3 +9,19 @@ def test_iqr_flags_sinaliza_sem_alterar_serie():
     sinalizados = iqr_flags(serie)
     assert sinalizados.tolist() == [False, False, False, False, False, True]
     assert serie.iloc[-1] == 100
+
+
+def test_z_robusto_usa_mediana_e_mad():
+    """Centra pela mediana e escala pelo MAD."""
+    serie = pd.Series([1.0, 2.0, 3.0, 100.0])
+    z = z_robusto(serie)
+    assert z.iloc[1] < 0.0
+    assert z.iloc[2] > 0.0
+    assert z.iloc[3] > z.iloc[2]
+
+
+def test_z_robusto_mad_zero_sinaliza_desvio():
+    """Trata MAD zero sem dividir por zero e destaca o valor isolado."""
+    z = z_robusto(pd.Series([1.0, 1.0, 1.0, 5.0]))
+    assert (z.iloc[:3] == 0).all()
+    assert z.iloc[3] == float("inf")
