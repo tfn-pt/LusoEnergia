@@ -32,7 +32,7 @@
 | W1 | ✅ completa localmente; CP1 aguarda confirmacao humana e da Maquina B |
 | W2 | ✅ concluida localmente; verify_python terminou verde |
 | W3 | ✅ concluída localmente; `verify_python` verde para NB01–NB03 e NB05; `run_final` desativado; limiares de ausências são propostas por validar |
-| W4 | 🟡 parcial: grelha de 330 combinações medida e par escolhido com prova; falta gravar a configuração em commit isolado e gerar artefactos finais |
+| W4 | ✅ concluída localmente: grelha medida, seleção em commit isolado, cinco artefactos JSON gerados e NB04 validado; gates verdes |
 | W5 | ⬜ Entrega — por iniciar |
 
 ## Semana 2 - provas locais (2026-11-11)
@@ -65,24 +65,24 @@ Os valores da secção `ausencias` da configuração são propostas a validar na
 | Seleção em Pipeline | `.venv\Scripts\python.exe -m pytest -q tests/test_cv.py` → `6 passed`; filtro, RFE e LassoCV; validação interna e externa temporal. | ✅ |
 | Estabilidade de seleção | Teste sintético garante frequência em ≥4/5 dobras e presença em ≥2 métodos. | ✅ |
 | ΔMAE das submedidas | Teste compara cinco dobras temporais com e sem cozinha, lavandaria e aquecimento. | ✅ |
-| Sinais ABC, z-score e ADWIN | `.venv\Scripts\python.exe -m pytest -q tests/test_drift.py` → `5 passed`; sinais diário/subdiário, z-score histórico e mudança sintética. | ✅ componente |
+| Sinais ABC, z-score e ADWIN | `.venv\Scripts\python.exe -m pytest -q tests/test_drift.py` → `8 passed`; sinais, injeções, recall Wilson, grelha e classes sintéticas. | ✅ componente |
 | Replay e figura | `.venv\Scripts\python.exe -m pytest -q tests/test_stream.py tests/test_plots.py` → `14 passed`; dia completo de maior consumo, Welford/janela móvel de 60 minutos/EWMA. | ✅ |
 | NB01 e NB02 | `scripts/verify_python.sh` executou os notebooks; NB01 apresenta sumário hora × dia da semana com `n`; NB02 compara pico diário com mediana do mesmo dia da semana e faz drill-down horário/submedidas com hipóteses. | ✅ |
-| NB04 | `scripts/verify_python.sh` executou replay 60 min, sinais ABC e ADWIN diário/15 min. | ✅ parcial; alarmes de z-score finais aguardam grelha |
-| IO de resultados | `.venv\Scripts\python.exe -m pytest -q tests/test_resultados.py` → `1 passed`; round-trip JSON conserva os valores e hash de configuração. | ✅ |
-| Gate local de testes | Git Bash `scripts/verify_python.sh` → `91 passed, 1 warning`; NB01–NB05 executados; `verify_python: verificação concluída`; lint limpo. | ✅ |
-| Contratos JSON | `.venv\Scripts\python.exe -m pytest -q tests/test_artifacts.py` → `7 passed`; KPIs P1, previsto vs. real/erro por período P3 e n_alarmes P4 incluídos. | ✅ contrato; geração pendente |
+| NB04 | Git Bash `scripts/verify_python.sh` executou replay de 60 min, A/B/C, ADWIN, 70 injeções e grelha de 330 combinações; cinco alarmes interpretados heurísticamente. | ✅ |
+| IO de resultados | `.venv\Scripts\python.exe -m pytest -q tests/test_resultados.py` → `2 passed`; JSON de resultados e grelha incluem hash. | ✅ |
+| Gate local de testes | Git Bash `scripts/verify_python.sh` → `103 passed, 1 warning`; NB01–NB05 executados; `verify_python: verificação concluída`; lint limpo. | ✅ |
+| Contratos JSON | `.venv\Scripts\python.exe -m pytest -q tests/test_artifacts.py` → `15 passed`; P1–P4 e ausências com chaves/tipos validados. | ✅ |
 | Capacidade da janela para a grelha | Diário real: 547 dias, 544 com kWh/noite; máximo de 79 datas observadas espaçadas ≥7 dias. Decisão posterior fixa N=70 para manter margem; ver prova da injeção abaixo. | ✅ medido e resolvido por decisão do grupo |
 | Injeção revista | `.venv\Scripts\python.exe`: N=70; fatores `{0.5:14, 0.7:14, 1.3:14, 1.5:14, 2.0:14}`; espaçamento mínimo 7 dias; todas as datas dentro da janela. | ✅ decisão do grupo; desvio à Bíblia registado em `docs/decisoes.md` |
 | Recall e IC de Wilson por fator | `.venv\Scripts\python.exe -m pytest -q tests/test_drift.py` → `6 passed`; execução real reportou 14 injeções por fator. Reportar n pequeno no NB04/relatório. | ✅ componente |
 | Avaliador da grelha | `.venv\Scripts\python.exe -m pytest -q tests/test_drift.py` → `7 passed`; `grelha_zscore` mede falsos alarmes mensais, recall e IC por fator para candidatos explícitos. | ✅ função; a execução real aguarda fixação/derivação dos candidatos |
 | Grelha de anomalias e alarmes | NB04 mediu 330 combinações; 84 atingiram recall ≥0,8; mínimo FA 6,1667/mês, recall 0,8429; único desempate: janela 7, alpha 0,5, limiar 1,25. | ✅ prova em `results/alarms_grid.json` |
-| Gate W4 atualizado | Git Bash `scripts/verify_python.sh` → `102 passed, 1 warning`; NB01–NB05 executados; `verify_python: verificação concluída`. NB04 regravou `results/alarms_grid.json` com 330 combinações e seleção única (7 dias, alpha 0,5, limiar 1,25). | ✅ local |
-| Construtores de artefactos | `.venv\Scripts\python.exe -m pytest -q tests/test_artifacts.py` → `15 passed`; teste sintético cobre P1–P4, JSON, limite 2 MB e ausência de recall final. Cálculo real P3: 30 métricas, 16 variáveis, 5 deltas, 440 previsões e 30 erros mensais. | ✅ componentes; escrita final aguarda grelha |
-| Gate após gerador | `.venv\Scripts\python.exe -m pytest -q` → `101 passed, 1 warning in 31.05s`; Git Bash `scripts/lint_paths.sh` → `Verificação de caminhos limpa.` | ✅ |
-| NB04 e gate Python atualizado | Git Bash `scripts/verify_python.sh` → `101 passed, 1 warning`; NB01–NB05 executados; `verify_python: verificação concluída`. NB04 mostrou 70 injeções, 14 por fator, todas na janela e ≥7 dias separadas. | ✅ local |
-| Artefactos finais dashboard | Geração final depende dos resultados da grelha. | ⬜ |
-| Configuração W4 | Escolha medida: `janela_dias=7`, `ewma_alpha=0.5`, limiar z=1,25. Falta o commit isolado da configuração. | 🟡 |
+| Grelha e seleção | NB04: 330 combinações, 84 com recall ≥0,8; mínimo 6,1667 FA/mês, recall 59/70=0,8429; único par janela 7/alpha 0,5 e limiar 1,25. | ✅ `results/alarms_grid.json` |
+| Construtores de artefactos | Testes sintéticos: P1–P4, ausência de RUN_FINAL, JSON estrito e tamanho. P3 real: 30 métricas, 16 variáveis, 5 deltas, 440 previsões, 30 erros mensais. | ✅ |
+| Artefactos finais dashboard | `.venv\Scripts\python.exe -m lusoenergia.artifacts` → gerou 5 JSON; validação estrita dos contratos passou; maior ficheiro 307739 bytes (<2 MB). `results/resultados.json` tem os cinco dados e hash de 64 hex. | ✅ |
+| Alarmes observados | NB04: 1 pico real medido, 3 associados a feriados/férias escolares, 1 a falha; ausência e estação «sem ocorrência». Classificação heurística, não rótulos de referência. | ✅ |
+| Gate W4 atualizado | Git Bash `scripts/verify_python.sh` → `103 passed, 1 warning`; NB01–NB05 executados; lint limpo; NB04 com grelha e classes. | ✅ local |
+| Configuração W4 | `janela_dias=7`, `ewma_alpha=0.5`; limiar operacional z=1,25. Commit isolado posterior à grelha: `6a7e769`. | ✅ |
 | Gate após redução da injeção | `.venv\Scripts\python.exe -m pytest -q` → `92 passed, 1 warning in 25.77s`; Git Bash `scripts/lint_paths.sh` → `Verificação de caminhos limpa.` | ✅ |
 
 ## Padrão observado para drill-down
@@ -208,7 +208,7 @@ Python 3.11.9 no venv `.venv`; freeze integral registado em `requirements.txt` (
 - [ ] Nomes das páginas do dashboard e rubrica da tarefa (CP1).
 - [ ] Docente aceita anexo fora da janela e `data/raw` no ZIP (CP2).
 - [ ] H1–H3 e limiares fixados por ambos antes de `RUN_FINAL`.
-- [x] `janela_dias=7` e `ewma_alpha=0.5` escolhidos pela grelha; commit isolado pendente.
+- [x] `janela_dias=7` e `ewma_alpha=0.5` escolhidos pela grelha; commit isolado `6a7e769`.
 - [ ] Resolver a incompatibilidade medida entre 100 anomalias espaçadas ≥7 dias e a janela fixa de 547 dias.
 
 ## Registo de IA
@@ -221,9 +221,9 @@ Python 3.11.9 no venv `.venv`; freeze integral registado em `requirements.txt` (
 
 1. EC/TN: confirmar hash, ambiente e revisao cruzada na Maquina B; explicar oralmente o loader.
 2. EC/TN: rever W1 e W2 localmente e alinhar nomes/rubrica do dashboard com o enunciado.
-3. Fazer commit isolado dos parâmetros selecionados; gerar e validar os cinco artefactos W4.
+3. Iniciar W5 na branch de entrega: dashboard React, NB06 e pacote; executar gates Python e dashboard.
 4. EC e TN: obter revisão cruzada e confirmar que ambos explicam o loader.
-5. Iniciar W5 após artefactos W4: dashboard, NB06 e pacote; manter confirmação humana CP1 e alinhamento da rubrica visíveis.
+5. Manter confirmação humana CP1 e alinhamento da rubrica visíveis; não enviar ZIP para Moodle sem decisão docente.
 
 ## Achados e perguntas para o colega
 

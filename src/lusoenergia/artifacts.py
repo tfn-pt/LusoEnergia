@@ -189,7 +189,10 @@ def _dados_p4(df, diario, cfg, grelha):
     """Combina série diária, ADWIN, grelha e contagens para a página 4."""
     from lusoenergia.drift import sinais_abc, correr_adwin, zscore_janela
     sinais = sinais_abc(diario.kwh)
-    adwin = pd.concat([correr_adwin(sinais[s], s) for s in "ABC"], ignore_index=True)
+    cambios = [correr_adwin(sinais[s], s) for s in "ABC"]
+    presentes = [parte for parte in cambios if not parte.empty]
+    adwin = pd.concat(presentes, ignore_index=True) if presentes else pd.DataFrame(
+        columns=["sinal", "t"])
     alpha, janela = cfg["stream"]["ewma_alpha"], cfg["stream"]["janela_dias"]
     ewma = diario.kwh.ewm(alpha=alpha, adjust=False).mean()
     z = zscore_janela(diario.kwh, janela)

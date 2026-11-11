@@ -115,3 +115,53 @@ def _alarmes_falsos(alarmes: pd.DatetimeIndex, datas_injecao: pd.Series) -> pd.D
     injetadas = pd.DatetimeIndex(datas_injecao)
     return pd.DatetimeIndex([alarme for alarme in alarmes
         if (injetadas - alarme).to_series().abs().gt(pd.Timedelta(days=1)).all()])
+
+
+def classificar_alarmes_zscore(diario: pd.DataFrame, cfg: dict, feriados: set,
+                               ferias: pd.DataFrame, limiar: float,
+                               n: int = 5) -> pd.DataFrame:
+    """Classifica os maiores alarmes por evidência temporal, sem atribuir causa."""
+    from lusoenergia.ausencias import detetar_episodios
+    alpha, janela = cfg["stream"]["ewma_alpha"], cfg["stream"]["janela_dias"]
+    suavizada = diario.kwh.ewm(alpha=alpha, adjust=False).mean()
+    z = zscore_janela(suavizada, janela)
+    candidatos = z[z.abs().ge(limiar)].abs().nlargest(n).index
+    falhas = diario.index[diario.cobertura.lt(cfg["qualidade"]["cobertura_diaria_min"])]
+    episodios = detetar_episodios(diario, cfg)
+    dias_ausencia = pd.DatetimeIndex([d for ep in episodios.itertuples(index=False)
+                                     for d in pd.date_range(ep.inicio, ep.fim, freq="D")])
+    dias_ferias = _expandir_ferias(ferias)
+    return _rotular_alarmes(candidatos, z, diario, feriados, falhas,
+                            dias_ausencia, dias_ferias, cfg)
+
+
+def _expandir_ferias(ferias: pd.DataFrame) -> pd.DatetimeIndex:
+    """Expande férias verificadas para dias, respeitando fim exclusivo."""
+    if ferias.empty:
+        return pd.DatetimeIndex([])
+    datas = [pd.date_range(r.inicio, pd.Timestamp(r.fim) - pd.Timedelta(days=1), freq="D")
+             for r in ferias.itertuples(index=False)]
+    return pd.DatetimeIndex(np.concatenate(datas))
+
+
+def _rotular_alarmes(datas, z, diario, feriados, falhas, ausencias, ferias, cfg):
+    """Aplica precedência de contexto para rótulos exploratórios real/falso."""
+    linhas = []
+    for data in datas:
+        vizinhos = pd.date_range(data - pd.Timedelta(days=1), periods=3, freq="D")
+        dia = pd.Timestamp(data)
+        contexto = "falha" if dia in falhas or vizinhos.isin(falhas).any() else None
+        if contexto is None and dia in ausencias:
+            contexto = "ausência"
+        if contexto is None and (dia.date() in feriados or dia in ferias):
+            contexto = "feriado"
+        if contexto:
+            classe = "falso"
+        elif z.loc[dia] > 0 and pd.notna(diario.loc[dia, "kwh"]):
+            classe, contexto = "real", "pico real"
+        else:
+            classe, contexto = "não identificável", "não identificável"
+        linhas.append({"data": dia, "z": float(z.loc[dia]),
+                       "valor": diario.loc[dia, "kwh"],
+                       "classificacao": classe, "explicacao": contexto})
+    return pd.DataFrame(linhas)

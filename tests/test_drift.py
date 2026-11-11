@@ -82,3 +82,22 @@ def test_grelha_zscore_mede_recall_e_falsos_alarmes_mensais():
     assert {"fa", "recall", "n_alarmes", "recall_por_fator"}.issubset(resultado)
     assert all(len(linhas) == 2 for linhas in resultado["recall_por_fator"])
     assert resultado["fa"].ge(0).all()
+
+
+def test_classificar_alarmes_rotula_pico_e_contexto_de_feriado():
+    """Distingue pico observado de alarme coincidente com feriado conhecido."""
+    from lusoenergia.config import carregar_config
+    from lusoenergia.drift import classificar_alarmes_zscore
+    cfg = carregar_config()
+    cfg["stream"].update({"janela_dias": 7, "ewma_alpha": 0.5})
+    idx = pd.date_range("2007-02-01", periods=30, freq="D")
+    valores = pd.Series(1.0, index=idx)
+    valores.loc[idx[20]] = 10.0
+    diario = pd.DataFrame({"kwh": valores, "cobertura": 1.0}, index=idx)
+    ferias = pd.DataFrame(columns=["inicio", "fim"])
+    pico = classificar_alarmes_zscore(diario, cfg, set(), ferias, 2.0, n=1)
+    assert pico.iloc[0].classificacao == "real"
+    assert pico.iloc[0].explicacao == "pico real"
+    feriado = classificar_alarmes_zscore(diario, cfg, {idx[20].date()}, ferias, 2.0, n=1)
+    assert feriado.iloc[0].classificacao == "falso"
+    assert feriado.iloc[0].explicacao == "feriado"
