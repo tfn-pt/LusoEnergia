@@ -1,6 +1,9 @@
 """Módulo de entrada e saída (IO) e verificação de integridade."""
 import hashlib
+from io import BytesIO
 from pathlib import Path
+from urllib.request import urlopen
+from zipfile import ZipFile, BadZipFile
 import pandas as pd
 from lusoenergia.config import raiz_do_repo
 
@@ -11,22 +14,40 @@ def ensure_raw(cfg: dict) -> Path:
     raw_path = raiz / cfg["dados"]["raw_ficheiro"]
     chk_path = raiz / "data" / "checksums.txt"
 
-    if not raw_path.exists():
-        raise FileNotFoundError(
-            f"Ficheiro {raw_path} em falta. Coloque o ficheiro da UCI em data/raw/."
-        )
+    descarregado = not raw_path.exists()
+    if descarregado:
+        try:
+            with urlopen(cfg["dados"]["raw_url"], timeout=60) as resposta:
+                conteudo = resposta.read()
+            try:
+                with ZipFile(BytesIO(conteudo)) as arquivo_zip:
+                    membro = next(n for n in arquivo_zip.namelist() if n.endswith(raw_path.name))
+                    conteudo = arquivo_zip.read(membro)
+            except (BadZipFile, StopIteration):
+                pass
+            raw_path.parent.mkdir(parents=True, exist_ok=True)
+            temporario = raw_path.with_suffix(raw_path.suffix + ".tmp")
+            temporario.write_bytes(conteudo)
+            raw_path = temporario
+        except Exception as erro:
+            raise RuntimeError(f"Falha ao obter dados de {cfg['dados']['raw_url']}: {erro}") from erro
 
-    with open(raw_path, "rb") as f:
-        sha256 = hashlib.sha256(f.read()).hexdigest()
-
+    sha256 = hashlib.sha256(raw_path.read_bytes()).hexdigest()
     if not chk_path.exists() or chk_path.stat().st_size == 0:
+        import warnings
+        warnings.warn("checksums.txt vazio; a registar o SHA-256 do raw obtido.", UserWarning)
         chk_path.parent.mkdir(parents=True, exist_ok=True)
-        chk_path.write_text(f"{sha256}  {raw_path.name}\n", encoding="utf-8")
-        return raw_path
-
-    esperado = chk_path.read_text(encoding="utf-8").split()[0]
-    if sha256 != esperado:
-        raise ValueError(f"SHA-256 mismatch! Obtido: {sha256}, Esperado: {esperado}")
+        chk_path.write_text(f"{sha256}  {raw_path.name.removesuffix('.tmp')}\n", encoding="utf-8")
+    else:
+        esperado = chk_path.read_text(encoding="utf-8").split()[0]
+        if sha256 != esperado:
+            if descarregado:
+                raw_path.unlink()
+            raise ValueError(f"SHA-256 mismatch! Obtido: {sha256}, Esperado: {esperado}")
+    if descarregado:
+        destino = raiz / cfg["dados"]["raw_ficheiro"]
+        raw_path.replace(destino)
+        raw_path = destino
     return raw_path
 
 
