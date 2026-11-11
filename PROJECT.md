@@ -16,6 +16,7 @@
 | Loader e JSON | `.venv\Scripts\python.exe -c ... carregar_dados(..., usar_cache=False)` → `LOADER PASS 787680`, fronteiras de 2007-02-01 00:00 a 2008-07-31 23:59, sete colunas `float64`; janela recalculada e JSON conferido. | ✅ |
 | Testes e lint | `.venv\Scripts\python.exe -m pytest -q` → `24 passed, 1 warning`; Git Bash `scripts/lint_paths.sh` → `Verificação de caminhos limpa.` | ✅ |
 | NB01 / verify_python | `scripts/verify_python.sh` executado com Git Bash → pytest verde e `nbconvert` converteu `01_fundacao.ipynb`; resumo: `verify_python: verificação concluída`. | ✅ |
+| Retoma W4 | `.venv\Scripts\python.exe -c "import sys; print(sys.prefix)"` → `LusoEnergia\.venv`; `.venv\Scripts\python.exe -m pytest -q` → `91 passed, 1 warning in 21.36s`; Git Bash `scripts/lint_paths.sh` → `Verificação de caminhos limpa.` | ✅ |
 | Confirmação humana | segunda máquina, revisão cruzada, explicação do loader e alinhamento da rubrica/páginas continuam por confirmar. | ❓ |
 
 **Veredicto: CP1 PASSADO NA MÁQUINA A, falta confirmação humana.** Só os gates locais foram satisfeitos; as confirmações humanas não são atribuídas ao agente.
