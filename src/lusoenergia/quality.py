@@ -16,24 +16,32 @@ def gap_runs(serie_nan: pd.Series) -> pd.DataFrame:
     return pd.DataFrame(lacunas, columns=["inicio", "fim", "duracao_min"])
 
 def classificar_lacunas(df_gaps: pd.DataFrame, cfg: dict) -> pd.DataFrame:
-    """Classifica lacunas nos 3 escalões (<=5min, 5min-6h, >6h)."""
+    """Classifica lacunas, cobertura di?ria e exclus?o de falhas das m?dias."""
     if df_gaps.empty:
-        return df_gaps
-
-    ffill_limit = cfg["qualidade"]["ffill_max_min"]
-    falha_min = cfg["qualidade"]["falha_medicao_min"]
-
-    def atribuir_escalao(dur: int) -> int:
-        if dur <= ffill_limit:
-            return 1
-        if dur <= falha_min:
-            return 2
-        return 3
-
-    df_res = df_gaps.copy()
-    df_res["escalao"] = df_res["duracao_min"].apply(atribuir_escalao)
-    return df_res
-
+        return df_gaps.assign(escalao=pd.Series(dtype="int64"),
+                              falha_medicao=pd.Series(dtype="bool"),
+                              excluir_media=pd.Series(dtype="bool"))
+    limite = cfg["qualidade"]["ffill_max_min"]
+    falha = cfg["qualidade"]["falha_medicao_min"]
+    cobertura_min = cfg["qualidade"]["cobertura_diaria_min"]
+    faltas = {}
+    dias_por_lacuna = []
+    for linha in df_gaps.itertuples(index=False):
+        inicio, fim = pd.Timestamp(linha.inicio), pd.Timestamp(linha.fim)
+        dias = pd.date_range(inicio.normalize(), fim.normalize(), freq="D")
+        dias_por_lacuna.append(dias)
+        for dia in dias:
+            a = max(inicio, dia)
+            b = min(fim, dia + pd.Timedelta(days=1) - pd.Timedelta(minutes=1))
+            faltas[dia] = faltas.get(dia, 0) + int((b-a).total_seconds()/60) + 1
+    res = df_gaps.copy()
+    res["escalao"] = [1 if d <= limite else 2 if d <= falha else 3 for d in res.duracao_min]
+    res["falha_medicao"] = res["escalao"].eq(3)
+    res["excluir_media"] = res["falha_medicao"]
+    res["acao"] = res.escalao.map({1: "ffill", 2: "manter_nan", 3: "falha_medicao"})
+    res["cobertura_min_dia"] = [min(1-faltas[d]/1440 for d in dias) for dias in dias_por_lacuna]
+    res["dia_conta"] = res["cobertura_min_dia"] >= cobertura_min
+    return res
 
 def aplicar_limpeza(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
     """Aplica ffill(limit=5) apenas para o escalão 1 (sem interpolar o futuro)."""
