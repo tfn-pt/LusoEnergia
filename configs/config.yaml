@@ -16,7 +16,7 @@ previsao:
   baseline_lag: 7
 stream:
   janela_dias: 7
-  ewma_alpha: 0.3
+  ewma_alpha: 0.5
   tol: 1.0e-9
 drift:
   n_anomalias: 70
