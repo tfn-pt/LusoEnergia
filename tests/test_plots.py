@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from lusoenergia.plots import (finalize_fig, heatmap_missing, figura_perfil_diario,
                                figura_perfil_semanal)
+from lusoenergia.plots import figura_meses
 
 
 def test_finalize_fig_grava_com_titulo_e_fonte(tmp_path):
@@ -34,3 +35,10 @@ def test_figura_perfil_semanal_grava(tmp_path):
     """Grava o perfil semanal com sete dias e escala honesta."""
     perfil = pd.DataFrame({"kwh": [1.0] * 7}, index=range(7))
     assert figura_perfil_semanal(perfil, tmp_path / "semanal.png").exists()
+
+
+def test_figura_meses_grava_small_multiples(tmp_path):
+    """Guarda painéis mensais de uma série com mais de um mês."""
+    idx = pd.date_range("2007-02-01", "2007-03-02 23:59", freq="min")
+    df = pd.DataFrame({"Global_active_power": [0.06] * len(idx)}, index=idx)
+    assert figura_meses(df, tmp_path / "meses.png").exists()

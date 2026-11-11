@@ -42,3 +42,19 @@ def figura_perfil_semanal(perfil, saida: str | Path) -> Path:
     ax.set(xticks=range(len(perfil)), xticklabels=nomes[:len(perfil)],
            ylabel="Energia média diária (kWh)", ylim=(0, None))
     return finalize_fig(fig, "Perfil médio semanal", "UCI Household Power", saida)
+
+
+def figura_meses(df, saida: str | Path) -> Path:
+    """Desenha small multiples do consumo diário, um painel por mês."""
+    diario = df["Global_active_power"].div(60).resample("D").sum(min_count=1)
+    meses = list(diario.groupby(diario.index.to_period("M")))
+    colunas = 3
+    linhas = (len(meses) + colunas - 1) // colunas
+    fig, eixos = plt.subplots(linhas, colunas, figsize=(14, 3 * linhas), squeeze=False)
+    for ax, (mes, valores) in zip(eixos.flat, meses):
+        ax.plot(valores.index.day, valores.values, color="#2878b5")
+        ax.set(title=str(mes), xlabel="Dia", ylabel="kWh/dia")
+        ax.set_ylim(bottom=0)
+    for ax in list(eixos.flat)[len(meses):]:
+        ax.set_visible(False)
+    return finalize_fig(fig, "Consumo diário por mês", "UCI Household Power", saida)
