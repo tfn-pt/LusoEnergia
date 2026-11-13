@@ -9,6 +9,7 @@ from lusoenergia.plots import figura_meses, figura_serie_lacunas
 from lusoenergia.plots import figura_pca, figura_tsne
 from lusoenergia.plots import figura_replay
 from lusoenergia.plots import figura_sinais_fluxo
+from lusoenergia.plots import figura_sintese_resultados
 
 
 def test_finalize_fig_grava_com_titulo_e_fonte(tmp_path):
@@ -82,3 +83,14 @@ def test_figura_sinais_fluxo_desenha_abc(tmp_path):
     idx = pd.date_range("2007-02-01", periods=5, freq="D")
     sinais = pd.DataFrame({"A": range(5), "B": range(5), "C": range(5)}, index=idx)
     assert figura_sinais_fluxo(sinais, tmp_path / "abc.png").exists()
+
+
+def test_figura_sintese_usa_somente_dados_do_resultado_json(tmp_path):
+    """Gera painel-síntese com KPI, perfil, erro e grelha do ledger fornecido."""
+    resultado = {"dados": {
+        "p1_qualidade": {"kpis": {"missing_pct": 1.5, "dias_sem_leituras": 2}},
+        "p2_perfis": {"perfil_diario": [{"hora": 0, "kwh": 1}, {"hora": 1, "kwh": 2}]},
+        "p3_previsao": {"mae_por_dobra": [{"modelo": "ridge", "mae": 0.5}]},
+        "p4_fluxo": {"grelha_alarmes": [{"selecionado": True, "fa": 2.0, "recall": 0.9}]}}}
+    caminho = figura_sintese_resultados(resultado, tmp_path / "sintese.png")
+    assert caminho.exists() and caminho.stat().st_size > 0

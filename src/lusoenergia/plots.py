@@ -111,3 +111,27 @@ def figura_sinais_fluxo(sinais: pd.DataFrame, saida: str | Path) -> Path:
     ax.set(xlabel="Data", ylabel="Energia/resíduo (kWh)")
     ax.legend(title="Sinal")
     return finalize_fig(fig, "Sinais de drift A/B/C", "UCI Household Power", saida)
+
+
+def figura_sintese_resultados(resultado: dict, saida: str | Path) -> Path:
+    """Resume qualidade, perfil, erro temporal e grelha a partir do ledger JSON."""
+    dados = resultado["dados"]
+    p1, p2, p3, p4 = (dados[k] for k in ("p1_qualidade", "p2_perfis", "p3_previsao", "p4_fluxo"))
+    fig, eixos = plt.subplots(2, 2, figsize=(12, 7))
+    eixos[0, 0].axis("off")
+    eixos[0, 0].set_title("Qualidade")
+    eixos[0, 0].text(0.08, 0.63, f"Missing: {p1['kpis']['missing_pct']:.3f}%", fontsize=14)
+    eixos[0, 0].text(0.08, 0.38, f"Dias sem leituras: {p1['kpis']['dias_sem_leituras']}", fontsize=12)
+    perfil = pd.DataFrame(p2["perfil_diario"])
+    eixos[0, 1].plot(perfil["hora"], perfil["kwh"], color="#28775f")
+    eixos[0, 1].set(title="Perfil horário médio", xlabel="Hora", ylabel="kWh", ylim=(0, None))
+    metricas = pd.DataFrame(p3["mae_por_dobra"]).groupby("modelo").mae.mean()
+    eixos[1, 0].bar(metricas.index, metricas.values, color="#d7864e")
+    eixos[1, 0].tick_params(axis="x", labelrotation=20)
+    eixos[1, 0].set(title="MAE médio por modelo", ylabel="kWh/dia", ylim=(0, None))
+    escolhido = next(r for r in p4["grelha_alarmes"] if r["selecionado"])
+    eixos[1, 1].axis("off")
+    eixos[1, 1].set_title("Par selecionado na grelha")
+    eixos[1, 1].text(0.08, 0.63, f"Falsos alarmes: {escolhido['fa']:.2f}/mês", fontsize=13)
+    eixos[1, 1].text(0.08, 0.38, f"Recall sintético: {escolhido['recall']:.3f}", fontsize=13)
+    return finalize_fig(fig, "Síntese da análise LusoEnergia", "Resultados calculados em results/resultados.json", saida)
