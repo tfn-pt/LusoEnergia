@@ -1,7 +1,7 @@
 # LusoEnergia — estado do projecto
 
 **Repositório:** `github.com/tfn-pt/LusoEnergia` · **Janela:** `[2007-02-01, 2008-08-01)` · **Seed:** 107742 · **Equipa:** EC e TN · **Actualizado:** 2026-11-11  
-**Estado global:** CP1 PASSADO NA M?QUINA A, falta confirma??o humana e da M?quina B. W2?W3 conclu?das localmente; W4 parcial e bloqueada na grelha de anomalias; W5 por iniciar.
+**Estado global:** CP1 PASSADO NA MÁQUINA A, falta confirmação humana e da Máquina B. W1–W5 concluídas localmente; W5 aguarda apenas o gate de clone limpo e confirmação humana do CP1.
 
 > **Histórico:** a primeira tentativa parou porque o comando global não apontava para o venv. Por instrução posterior, a execução passou a usar `.venv\Scripts\python.exe`; o prefixo foi confirmado e a Fase 0 retomada.
 
@@ -33,7 +33,7 @@
 | W2 | ✅ concluida localmente; verify_python terminou verde |
 | W3 | ✅ concluída localmente; `verify_python` verde para NB01–NB03 e NB05; `run_final` desativado; limiares de ausências são propostas por validar |
 | W4 | ✅ concluída localmente: grelha medida, seleção em commit isolado, cinco artefactos JSON gerados e NB04 validado; gates verdes |
-| W5 | ⬜ Entrega — por iniciar |
+| W5 | 🟡 Dashboard, relatório e pacote validados localmente; clone limpo ainda pendente |
 
 ## Semana 2 - provas locais (2026-11-11)
 
@@ -137,8 +137,8 @@ Contrato diário confirmado pelo utilizador: `kwh`, `cobertura`, `cozinha_kwh`, 
 | ID | Item | Estado | Prova |
 |---|---|---|---|
 | 6.1 | Pergunta livre e falsificação | ✅ | Pergunta falsificavel, H1-H3 propostas, limites e plano estao em `docs/pergunta_livre.md`. |
-| 7.1 | Revisão cruzada e explicação do loader | ? | N?o h? aprova??o cruzada observ?vel; explica??o oral fica para EC/TN. |
-| 7.2 | Páginas do dashboard e alinhamento com rubrica | ? | Enunciado oficial/rubrica n?o fornecidos no reposit?rio. |
+| 7.1 | Revisão cruzada e explicação do loader | ? | Não há aprovação cruzada observável; explicação oral fica para EC/TN. |
+| 7.2 | Páginas do dashboard e alinhamento com rubrica | ? | Enunciado oficial/rubrica não fornecidos no repositório. |
 
 ### Transversal
 
@@ -153,12 +153,12 @@ Contrato diário confirmado pelo utilizador: `kwh`, `cobertura`, `cozinha_kwh`, 
 
 ## Gate CP1
 
-- [x] Ambiente fixado e funcional na M?quina A ? vers?o congelada e smoke test verde; M?quina B por confirmar.
-- [x] SHA-256 conferido com o manifesto na M?quina A ? segunda m?quina por confirmar.
-- [x] `carregar_dados` com contratos verdes ? pytest e carregamento real passaram.
+- [x] Ambiente fixado e funcional na Máquina A — versão congelada e smoke test verde; Máquina B por confirmar.
+- [x] SHA-256 conferido com o manifesto na Máquina A — segunda máquina por confirmar.
+- [x] `carregar_dados` com contratos verdes — pytest e carregamento real passaram.
 - [x] `results/janela_medidas.json` regenerado com seis chaves.
 - [x] Auditoria esboçada — este registo enumera provas e falhas observadas.
-- [ ] Cada pessoa explica o loader ? confirma??o humana pendente.
+- [ ] Cada pessoa explica o loader ? confirmação humana pendente.
 
 **Veredicto: CP1 PASSADO NA MAQUINA A, falta confirmacao humana.**
 
@@ -247,4 +247,16 @@ Python 3.11.9 no venv `.venv`; freeze integral registado em `requirements.txt` (
 - Em que computador e versao Python foi validado o projecto?
 - Qual o SHA-256 do raw e das dependencias na segunda maquina?
 - Que revisor aprovou a W1 e o que EC/TN explicaram oralmente sobre o loader?
-- A rubrica confirma os nomes das quatro paginas do dashboard?
+- A rubrica confirma os nomes das quatro páginas do dashboard?
+
+## Semana 5 — entrega local (2026-11-13)
+
+| Bloco | Prova | Estado |
+|---|---|---|
+| A · Campos aditivos dos artefactos | `.venv\Scripts\python.exe -m lusoenergia.artifacts`: cinco JSON válidos, máximo 451521 bytes; P1 inclui missing por variável, P3 `previsto_vs_real` inclui dobra e modelo nos cinco folds, P4 inclui séries A/B/C. `scripts/verify_python.sh`: `106 passed, 1 warning`, lint limpo, NB01–NB06 executados. Commits `3150093` e `29b6ea0`. | ✅ |
+| B · Dashboard React/Vite/Plotly | `scripts/verify_dashboard.sh`: `npm ci`, build e teste de contratos passaram. `npm run dev` respondeu HTTP 200 para `/` e `/artifacts/p4_fluxo.json`. Bundle Plotly gera aviso de chunk acima de 500 kB. | ✅ local |
+| C · Relatório NB06 | Gate completo `scripts/verify_python.sh`: NB06 executado por nbconvert; texto e figura-síntese usam `results/resultados.json` e tabela por Parte. Inclui recall 0,843 otimista (330 combinações nas mesmas 70 injeções), z=1,25 com cerca de 6,17 falsos alarmes/mês e avaliação de ausências pendente de `RUN_FINAL`. | ✅ local |
+| D · Pacote | `.venv\Scripts\python.exe -m pytest -q tests/test_package.py` → `1 passed`; `.venv\Scripts\python.exe -m lusoenergia.package` → `dist/LusoEnergia_entrega.zip`, 3461891 bytes, 106 ficheiros; verificação do ZIP: zero caminhos raw/interim/build/.venv/node_modules, build do dashboard incluído. README e ai_log atualizados. | ✅ |
+| E · Clone limpo | Ainda falta criar clone local novo, instalar dependências, obter/verificar dados e repetir os gates Python/dashboard. `make` não está disponível no PowerShell; serão executados os comandos equivalentes documentados em `AGENTS.md`. | ⬜ |
+
+O gate Python mais recente (`scripts/verify_python.sh`) concluiu com 106 passed, 1 warning, lint limpo e NB01–NB06 executados. `RUN_FINAL` continua `false`; H1–H3 não congeladas.
