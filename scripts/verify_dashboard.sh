@@ -7,4 +7,5 @@ fi
 cd dashboard
 npm ci
 npm run build
-echo "verify_dashboard: build concluído"
+npm run test:contract
+echo "verify_dashboard: build e contrato concluídos"
