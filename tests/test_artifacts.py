@@ -13,7 +13,8 @@ from lusoenergia.artifacts import (validar_artefacto, _jsonavel, _hash_config,
         "variancia_explicada": []}),
     ("p3_previsao", {"mae_por_dobra": [], "variaveis": [],
         "delta_mae_submedicoes": [], "previsto_vs_real": [], "erro_por_periodo": []}),
-    ("p4_fluxo", {"serie": [], "adwin": [], "grelha_alarmes": [], "n_alarmes": []}),
+    ("p4_fluxo", {"serie": [], "adwin": [], "grelha_alarmes": [], "n_alarmes": [],
+                  "alarmes_observados": []}),
     ("ausencias", {"episodios": [], "recall_por_fracao": []}),
 ])
 def test_validar_artefacto_aceita_contrato_minimo(nome, dados):
@@ -85,6 +86,7 @@ def test_dados_p1_e_p2_cumprem_contratos_com_dados_sinteticos():
     assert set(p1) == {"missing_por_dia", "lacunas", "kpis"}
     assert set(p2) == {"perfil_diario", "perfil_semanal", "pca", "variancia_explicada"}
     assert len(p2["perfil_diario"]) == 24 and len(p2["pca"]) == 7
+    assert {"data", "variavel", "pct"}.issubset(p1["missing_por_dia"][0])
 
 
 def test_dados_p4_serializa_serie_adwin_e_grelha_sintetica():
@@ -96,13 +98,17 @@ def test_dados_p4_serializa_serie_adwin_e_grelha_sintetica():
     valores = 0.08 + np.sin(np.arange(len(idx)) / 100) ** 2
     df = pd.DataFrame({"Global_active_power": valores}, index=idx)
     dias = diario(df, 0.8, 360)
-    cfg = {"stream": {"ewma_alpha": 0.3, "janela_dias": 7}}
+    from lusoenergia.config import carregar_config
+    cfg = carregar_config()
+    cfg["stream"].update({"ewma_alpha": 0.3, "janela_dias": 7})
     grelha = [{"janela": 7, "limiar": 2.0, "ewma_alpha": 0.3,
                "fa": 0.0, "recall": 1.0, "n_alarmes": 2,
                "recall_por_fator": []}]
     dados = _dados_p4(df, dias, cfg, grelha)
-    assert len(dados["serie"]) == 28
+    assert len(dados["serie"]) == 28 * 2 + 21
+    assert {r["sinal"] for r in dados["serie"]} == {"A", "B", "C"}
     assert len(dados["grelha_alarmes"]) == len(dados["n_alarmes"]) == 1
+    assert dados["grelha_alarmes"][0]["selecionado"] is True
 
 
 def test_dados_p3_produz_previsoes_oos_metricas_e_variaveis():
@@ -122,6 +128,7 @@ def test_dados_p3_produz_previsoes_oos_metricas_e_variaveis():
     dados = _dados_p3(diario, cfg)
     assert len(dados["previsto_vs_real"]) > 0
     assert len(dados["mae_por_dobra"]) == 30
+    assert "dobra" in dados["previsto_vs_real"][0]
     assert {"nome", "freq_dobras", "metodos"}.issubset(dados["variaveis"][0])
     assert {"periodo", "modelo", "mae", "rmse", "mase"}.issubset(dados["erro_por_periodo"][0])
 
@@ -146,7 +153,8 @@ def test_escrever_artefactos_valida_e_grava_os_cinco_json(tmp_path):
         "p2_perfis": {"perfil_diario": [], "perfil_semanal": [], "pca": [], "variancia_explicada": []},
         "p3_previsao": {"mae_por_dobra": [], "variaveis": [], "delta_mae_submedicoes": [],
                         "previsto_vs_real": [], "erro_por_periodo": []},
-        "p4_fluxo": {"serie": [], "adwin": [], "grelha_alarmes": [], "n_alarmes": []},
+        "p4_fluxo": {"serie": [], "adwin": [], "grelha_alarmes": [], "n_alarmes": [],
+                      "alarmes_observados": []},
         "ausencias": {"episodios": [], "recall_por_fracao": []}}
     paths = _escrever_artefactos(dados, tmp_path, "a" * 64)
     assert len(paths) == 5 and all(path.stat().st_size < 2_000_000 for path in paths)

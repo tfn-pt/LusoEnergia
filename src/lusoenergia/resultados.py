@@ -19,7 +19,10 @@ def escrever_resultado(dados: dict, cfg: dict,
     """Escreve números e hash da configuração na fonte única JSON."""
     caminho = Path(caminho) if caminho else raiz_do_repo() / "results/resultados.json"
     serial = json.dumps(cfg, sort_keys=True, separators=(",", ":"), default=str)
-    conteudo = {"config_hash": hashlib.sha256(serial.encode()).hexdigest(), "dados": dados}
+    contexto = {chave: cfg[chave] for chave in
+                ("seed", "janela", "stream", "qualidade") if chave in cfg}
+    conteudo = {"config_hash": hashlib.sha256(serial.encode()).hexdigest(),
+                "contexto": contexto, "dados": dados}
     caminho.parent.mkdir(parents=True, exist_ok=True)
     caminho.write_text(json.dumps(conteudo, indent=2, default=_valor_json), encoding="utf-8")
     return caminho

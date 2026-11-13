@@ -13,7 +13,8 @@ CONTRATOS = {
     "p2_perfis": {"perfil_diario", "perfil_semanal", "pca", "variancia_explicada"},
     "p3_previsao": {"mae_por_dobra", "variaveis", "delta_mae_submedicoes",
                     "previsto_vs_real", "erro_por_periodo"},
-    "p4_fluxo": {"serie", "adwin", "grelha_alarmes", "n_alarmes"},
+    "p4_fluxo": {"serie", "adwin", "grelha_alarmes", "n_alarmes",
+                  "alarmes_observados"},
     "ausencias": {"episodios", "recall_por_fracao"},
 }
 
@@ -114,14 +115,18 @@ def _gravar_artefacto(pasta, nome, dados, config_hash):
 
 def _dados_p1(df, diario, cfg):
     """Produz missing, lacunas e indicadores de qualidade da página 1."""
-    from lusoenergia.quality import missing_por_dia, gap_runs, classificar_lacunas
-    missing = missing_por_dia(df).reset_index(names="data")
+    from lusoenergia.quality import gap_runs, classificar_lacunas
+    missing = df.isna().resample("D").mean().mul(100)
+    missing.index.name = "data"
+    missing = missing.reset_index().melt(id_vars="data", var_name="variavel",
+                                         value_name="pct")
     gaps = classificar_lacunas(gap_runs(df["Global_active_power"]), cfg)
     gaps = gaps.rename(columns={"duracao_min": "min"})
     sem_leituras = df["Global_active_power"].resample("D").count().eq(0).sum()
     kpis = {"consumo_medio_diario": diario.kwh.mean(),
             "missing_pct": df.isna().to_numpy().mean() * 100,
-            "dias_sem_leituras": int(sem_leituras)}
+            "dias_sem_leituras": int(sem_leituras),
+            "maior_lacuna_min": int(gaps["min"].max()) if not gaps.empty else 0}
     return {"missing_por_dia": missing.to_dict("records"),
             "lacunas": gaps[["inicio", "fim", "min", "escalao"]].to_dict("records"),
             "kpis": kpis}
@@ -158,7 +163,7 @@ def _dados_p3(diario, cfg):
     return {"mae_por_dobra": metricas.to_dict("records"),
             "variaveis": _variaveis_estaveis(selecoes),
             "delta_mae_submedicoes": delta.to_dict("records"),
-            "previsto_vs_real": pred.drop(columns="dobra").to_dict("records"),
+            "previsto_vs_real": pred.to_dict("records"),
             "erro_por_periodo": _erro_por_periodo(pred)}
 
 
@@ -187,21 +192,48 @@ def _erro_por_periodo(pred):
 
 def _dados_p4(df, diario, cfg, grelha):
     """Combina série diária, ADWIN, grelha e contagens para a página 4."""
-    from lusoenergia.drift import sinais_abc, correr_adwin, zscore_janela
+    from lusoenergia.drift import (sinais_abc, correr_adwin, zscore_janela,
+                                   classificar_alarmes_zscore)
+    from lusoenergia.features import carregar_calendario
     sinais = sinais_abc(diario.kwh)
     cambios = [correr_adwin(sinais[s], s) for s in "ABC"]
     presentes = [parte for parte in cambios if not parte.empty]
     adwin = pd.concat(presentes, ignore_index=True) if presentes else pd.DataFrame(
         columns=["sinal", "t"])
     alpha, janela = cfg["stream"]["ewma_alpha"], cfg["stream"]["janela_dias"]
-    ewma = diario.kwh.ewm(alpha=alpha, adjust=False).mean()
-    z = zscore_janela(diario.kwh, janela)
-    serie = pd.DataFrame({"t": diario.index, "valor": diario.kwh,
-                          "z": z, "ewma": ewma}).dropna(subset=["valor"])
+    series = []
+    for sinal in "ABC":
+        valores = sinais[sinal]
+        series.append(pd.DataFrame({"t": valores.index, "sinal": sinal,
+            "valor": valores, "z": zscore_janela(valores, janela),
+            "ewma": valores.ewm(alpha=alpha, adjust=False).mean()}).dropna(subset=["valor"]))
+    serie = pd.concat(series, ignore_index=True)
+    grelha = _marcar_selecao(grelha)
+    escolhido = next(r for r in grelha if r["selecionado"])
+    feriados, ferias = carregar_calendario(cfg)
+    alarmes = classificar_alarmes_zscore(diario, cfg, feriados, ferias,
+                                         escolhido["limiar"])
     contagens = [{"janela": r["janela"], "limiar": r["limiar"],
-                  "ewma_alpha": r["ewma_alpha"], "n": r["n_alarmes"]} for r in grelha]
+                  "ewma_alpha": r["ewma_alpha"], "n": r["n_alarmes"],
+                  "selecionado": r["selecionado"]} for r in grelha]
     return {"serie": serie.to_dict("records"), "adwin": adwin.to_dict("records"),
-            "grelha_alarmes": grelha, "n_alarmes": contagens}
+            "grelha_alarmes": grelha, "n_alarmes": contagens,
+            "alarmes_observados": alarmes.to_dict("records")}
+
+
+def _marcar_selecao(grelha):
+    """Marca a combinação elegível com menos FA e maior janela em empate."""
+    elegiveis = [r for r in grelha if r["recall"] >= 0.8]
+    if not elegiveis:
+        raise ValueError("A grelha não tem combinação com recall >= 0,8.")
+    minimo = min(r["fa"] for r in elegiveis)
+    empatadas = [r for r in elegiveis if r["fa"] == minimo]
+    maior = max(r["janela"] for r in empatadas)
+    escolhidas = [r for r in empatadas if r["janela"] == maior]
+    if len(escolhidas) != 1:
+        raise ValueError("Empate residual na grelha; seleção requer decisão.")
+    chave = escolhidas[0]
+    return [{**r, "selecionado": r is chave} for r in grelha]
 
 
 def _dados_ausencias(diario, cfg):
