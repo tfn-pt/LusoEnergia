@@ -13,8 +13,7 @@ CONTRATOS = {
     "p2_perfis": {"perfil_diario", "perfil_semanal", "pca", "variancia_explicada"},
     "p3_previsao": {"mae_por_dobra", "variaveis", "delta_mae_submedicoes",
                     "previsto_vs_real", "erro_por_periodo"},
-    "p4_fluxo": {"serie", "adwin", "grelha_alarmes", "n_alarmes",
-                  "alarmes_observados"},
+    "p4_fluxo": {"serie", "adwin", "grelha_alarmes", "n_alarmes"},
     "ausencias": {"episodios", "recall_por_fracao"},
 }
 
@@ -158,12 +157,13 @@ def _dados_p3(diario, cfg):
     metodos = ("filter", "rfe", "lasso")
     metricas = pd.concat([avaliar_tss(X, y, cfg, m, X.shape[1]) for m in metodos])
     pred = prever_tss(X, y, cfg, "filter", X.shape[1])
+    previsoes = _previsoes_modelos(X, y, cfg, metodos)
     selecoes = estabilidade(selecoes_tss(X, y, cfg, metodos, X.shape[1]), cfg)
     delta = delta_mae_submedicoes(X, y, cfg, "filter", X.shape[1])
     return {"mae_por_dobra": metricas.to_dict("records"),
             "variaveis": _variaveis_estaveis(selecoes),
             "delta_mae_submedicoes": delta.to_dict("records"),
-            "previsto_vs_real": pred.to_dict("records"),
+            "previsto_vs_real": previsoes.to_dict("records"),
             "erro_por_periodo": _erro_por_periodo(pred)}
 
 
@@ -190,11 +190,22 @@ def _erro_por_periodo(pred):
     return linhas
 
 
+def _previsoes_modelos(X, y, cfg, metodos):
+    """Gera previsões OOS por modelo e uma série baseline alinhada por dobra."""
+    from lusoenergia.cv import prever_tss
+    partes = []
+    for metodo in metodos:
+        previsoes = prever_tss(X, y, cfg, metodo, X.shape[1])
+        previsoes["modelo"] = f"ridge_{metodo}"
+        partes.append(previsoes)
+    primeiro = partes[0]
+    baseline = primeiro.assign(modelo="baseline_lag", previsto=primeiro.baseline)
+    return pd.concat([*partes, baseline], ignore_index=True)
+
+
 def _dados_p4(df, diario, cfg, grelha):
     """Combina série diária, ADWIN, grelha e contagens para a página 4."""
-    from lusoenergia.drift import (sinais_abc, correr_adwin, zscore_janela,
-                                   classificar_alarmes_zscore)
-    from lusoenergia.features import carregar_calendario
+    from lusoenergia.drift import sinais_abc, correr_adwin, zscore_janela
     sinais = sinais_abc(diario.kwh)
     cambios = [correr_adwin(sinais[s], s) for s in "ABC"]
     presentes = [parte for parte in cambios if not parte.empty]
@@ -209,16 +220,11 @@ def _dados_p4(df, diario, cfg, grelha):
             "ewma": valores.ewm(alpha=alpha, adjust=False).mean()}).dropna(subset=["valor"]))
     serie = pd.concat(series, ignore_index=True)
     grelha = _marcar_selecao(grelha)
-    escolhido = next(r for r in grelha if r["selecionado"])
-    feriados, ferias = carregar_calendario(cfg)
-    alarmes = classificar_alarmes_zscore(diario, cfg, feriados, ferias,
-                                         escolhido["limiar"])
     contagens = [{"janela": r["janela"], "limiar": r["limiar"],
                   "ewma_alpha": r["ewma_alpha"], "n": r["n_alarmes"],
                   "selecionado": r["selecionado"]} for r in grelha]
     return {"serie": serie.to_dict("records"), "adwin": adwin.to_dict("records"),
-            "grelha_alarmes": grelha, "n_alarmes": contagens,
-            "alarmes_observados": alarmes.to_dict("records")}
+            "grelha_alarmes": grelha, "n_alarmes": contagens}
 
 
 def _marcar_selecao(grelha):

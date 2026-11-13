@@ -13,8 +13,7 @@ from lusoenergia.artifacts import (validar_artefacto, _jsonavel, _hash_config,
         "variancia_explicada": []}),
     ("p3_previsao", {"mae_por_dobra": [], "variaveis": [],
         "delta_mae_submedicoes": [], "previsto_vs_real": [], "erro_por_periodo": []}),
-    ("p4_fluxo", {"serie": [], "adwin": [], "grelha_alarmes": [], "n_alarmes": [],
-                  "alarmes_observados": []}),
+    ("p4_fluxo", {"serie": [], "adwin": [], "grelha_alarmes": [], "n_alarmes": []}),
     ("ausencias", {"episodios": [], "recall_por_fracao": []}),
 ])
 def test_validar_artefacto_aceita_contrato_minimo(nome, dados):
@@ -128,7 +127,9 @@ def test_dados_p3_produz_previsoes_oos_metricas_e_variaveis():
     dados = _dados_p3(diario, cfg)
     assert len(dados["previsto_vs_real"]) > 0
     assert len(dados["mae_por_dobra"]) == 30
-    assert "dobra" in dados["previsto_vs_real"][0]
+    assert {"dobra", "modelo"}.issubset(dados["previsto_vs_real"][0])
+    assert {"ridge_filter", "ridge_rfe", "ridge_lasso", "baseline_lag"} == {
+        r["modelo"] for r in dados["previsto_vs_real"]}
     assert {"nome", "freq_dobras", "metodos"}.issubset(dados["variaveis"][0])
     assert {"periodo", "modelo", "mae", "rmse", "mase"}.issubset(dados["erro_por_periodo"][0])
 
@@ -153,8 +154,7 @@ def test_escrever_artefactos_valida_e_grava_os_cinco_json(tmp_path):
         "p2_perfis": {"perfil_diario": [], "perfil_semanal": [], "pca": [], "variancia_explicada": []},
         "p3_previsao": {"mae_por_dobra": [], "variaveis": [], "delta_mae_submedicoes": [],
                         "previsto_vs_real": [], "erro_por_periodo": []},
-        "p4_fluxo": {"serie": [], "adwin": [], "grelha_alarmes": [], "n_alarmes": [],
-                      "alarmes_observados": []},
+        "p4_fluxo": {"serie": [], "adwin": [], "grelha_alarmes": [], "n_alarmes": []},
         "ausencias": {"episodios": [], "recall_por_fracao": []}}
     paths = _escrever_artefactos(dados, tmp_path, "a" * 64)
     assert len(paths) == 5 and all(path.stat().st_size < 2_000_000 for path in paths)
