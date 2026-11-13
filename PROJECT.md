@@ -1,7 +1,7 @@
 # LusoEnergia — estado do projecto
 
-**Repositório:** `github.com/tfn-pt/LusoEnergia` · **Janela:** `[2007-02-01, 2008-08-01)` · **Seed:** 107742 · **Equipa:** EC e TN · **Actualizado:** 2026-11-11  
-**Estado global:** CP1 PASSADO NA MÁQUINA A, falta confirmação humana e da Máquina B. W1–W5 concluídas localmente; W5 aguarda apenas o gate de clone limpo e confirmação humana do CP1.
+**Repositório:** `github.com/tfn-pt/LusoEnergia` · **Janela:** `[2007-02-01, 2008-08-01)` · **Seed:** 107742 · **Equipa:** EC e TN · **Actualizado:** 2026-11-13  
+**Estado global:** CP1 PASSADO NA MÁQUINA A, falta confirmação humana e da Máquina B. W1–W5 concluídas localmente; gates de clone limpo verdes, confirmação humana do CP1 pendente.
 
 > **Histórico:** a primeira tentativa parou porque o comando global não apontava para o venv. Por instrução posterior, a execução passou a usar `.venv\Scripts\python.exe`; o prefixo foi confirmado e a Fase 0 retomada.
 
@@ -33,7 +33,7 @@
 | W2 | ✅ concluida localmente; verify_python terminou verde |
 | W3 | ✅ concluída localmente; `verify_python` verde para NB01–NB03 e NB05; `run_final` desativado; limiares de ausências são propostas por validar |
 | W4 | ✅ concluída localmente: grelha medida, seleção em commit isolado, cinco artefactos JSON gerados e NB04 validado; gates verdes |
-| W5 | 🟡 Dashboard, relatório e pacote validados localmente; clone limpo ainda pendente |
+| W5 | ✅ Dashboard, relatório, pacote e clone limpo validados localmente; confirmação humana do CP1 continua pendente |
 
 ## Semana 2 - provas locais (2026-11-11)
 
