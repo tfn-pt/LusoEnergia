@@ -270,3 +270,15 @@ Gates locais e clone limpo concluíram com 106 passed, 1 warning, lint limpo e N
 | Visual responsivo | `playwright-cli`: screenshots em 1440×900, 1024×768, 768×900 e 390×844; no telemóvel `scrollWidth=390` e `innerWidth=390`, sem overflow horizontal. | ✅ |
 | Build e contratos | `dashboard/npm run build` e `dashboard/npm run test:contract` verdes; cinco JSON abaixo de 2 MB. | ✅ |
 | Observações | Bundle Plotly acima de 500 kB após minificação; aviso de performance não bloqueia build nem contrato. | 🟡 |
+
+## Refactor guiado do dashboard — 2026-11-14
+
+| Item | Prova | Estado |
+|---|---|---|
+| Hero e pergunta livre | Hero centrado na deteção de ausências, explicação para primeira utilização e botão direto para a etapa 4. | ✅ |
+| Navegação | Quatro separadores renomeados com etapa, descrição curta e sem setas externas. Cada vista tem frase orientadora. | ✅ |
+| Gráficos e filtros | Subtítulos “como ler”, nomes humanizados com identificador técnico entre parênteses e banner de limites na etapa 4. | ✅ |
+| Contrato e React | Nenhum JSON alterado; React apenas filtra, seleciona e desenha. `rg` sem `causa`, `prova` ou texto mojibake em `dashboard/src`. | ✅ |
+| Validação visual | `playwright-cli` em 1440×900, 1024×768, 768×900 e 390×844; `scrollWidth=390`, `innerWidth=390`, zero erros de consola após favicon inline. | ✅ |
+| Build | `dashboard/npm run build` verde; `dashboard/npm run test:contract` → cinco contratos válidos e abaixo de 2 MB. | ✅ |
+| Taste gate | O gate terminou com 48 achados, sobretudo regras de landing page/editoriais (fotografia, shader, CTA final e altura de ecrã) que não se aplicam a um dashboard científico; ficam como ressalva. O achado estrutural `.wrap` foi corrigido. | 🟡 |
