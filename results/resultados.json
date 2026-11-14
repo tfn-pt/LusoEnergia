@@ -19341,7 +19341,8 @@
         "missing_pct": 0.5000761730652041,
         "dias_sem_leituras": 1,
         "dia_sem_leituras": "2007-04-29",
-        "maior_lacuna_min": 3723
+        "maior_lacuna_min": 3723,
+        "conclusao": "S\u00f3 0,5% das leituras faltam; o pior dia foi 29/04/2007 (sem leituras o dia todo)."
       }
     },
     "p2_perfis": {
@@ -19349,122 +19350,146 @@
         {
           "hora": 0,
           "kwh": 0.6827020833333333,
-          "cobertura": 1.0
+          "cobertura": 1.0,
+          "hora_label": "00h"
         },
         {
           "hora": 1,
           "kwh": 0.5236921568627451,
-          "cobertura": 1.0
+          "cobertura": 1.0,
+          "hora_label": "01h"
         },
         {
           "hora": 2,
           "kwh": 0.4496092524509804,
-          "cobertura": 0.9999693627450981
+          "cobertura": 0.9999693627450981,
+          "hora_label": "02h"
         },
         {
           "hora": 3,
           "kwh": 0.41113952205882354,
-          "cobertura": 1.0
+          "cobertura": 1.0,
+          "hora_label": "03h"
         },
         {
           "hora": 4,
           "kwh": 0.40646966911764704,
-          "cobertura": 1.0
+          "cobertura": 1.0,
+          "hora_label": "04h"
         },
         {
           "hora": 5,
           "kwh": 0.4169345588235294,
-          "cobertura": 1.0
+          "cobertura": 1.0,
+          "hora_label": "05h"
         },
         {
           "hora": 6,
           "kwh": 0.8025064950980392,
-          "cobertura": 1.0
+          "cobertura": 1.0,
+          "hora_label": "06h"
         },
         {
           "hora": 7,
           "kwh": 1.4076591299019607,
-          "cobertura": 1.0
+          "cobertura": 1.0,
+          "hora_label": "07h"
         },
         {
           "hora": 8,
           "kwh": 1.4529027573529412,
-          "cobertura": 0.9993566176470587
+          "cobertura": 0.9993566176470587,
+          "hora_label": "08h"
         },
         {
           "hora": 9,
           "kwh": 1.2715108455882353,
-          "cobertura": 0.9999693627450981
+          "cobertura": 0.9999693627450981,
+          "hora_label": "09h"
         },
         {
           "hora": 10,
           "kwh": 1.212150306372549,
-          "cobertura": 0.9999387254901961
+          "cobertura": 0.9999387254901961,
+          "hora_label": "10h"
         },
         {
           "hora": 11,
           "kwh": 1.196504044117647,
-          "cobertura": 0.9999693627450981
+          "cobertura": 0.9999693627450981,
+          "hora_label": "11h"
         },
         {
           "hora": 12,
           "kwh": 1.1700075367647058,
-          "cobertura": 0.9999080882352942
+          "cobertura": 0.9999080882352942,
+          "hora_label": "12h"
         },
         {
           "hora": 13,
           "kwh": 1.1321557598039216,
-          "cobertura": 0.9999693627450981
+          "cobertura": 0.9999693627450981,
+          "hora_label": "13h"
         },
         {
           "hora": 14,
           "kwh": 1.1175509803921568,
-          "cobertura": 1.0
+          "cobertura": 1.0,
+          "hora_label": "14h"
         },
         {
           "hora": 15,
           "kwh": 1.0064770220588235,
-          "cobertura": 1.0
+          "cobertura": 1.0,
+          "hora_label": "15h"
         },
         {
           "hora": 16,
           "kwh": 0.922300306372549,
-          "cobertura": 0.9996323529411764
+          "cobertura": 0.9996323529411764,
+          "hora_label": "16h"
         },
         {
           "hora": 17,
           "kwh": 0.9738747697974217,
-          "cobertura": 0.9980085784313725
+          "cobertura": 0.9980085784313725,
+          "hora_label": "17h"
         },
         {
           "hora": 18,
           "kwh": 1.3122568627450981,
-          "cobertura": 0.9973651960784314
+          "cobertura": 0.9973651960784314,
+          "hora_label": "18h"
         },
         {
           "hora": 19,
           "kwh": 1.8434450980392156,
-          "cobertura": 0.9996323529411764
+          "cobertura": 0.9996323529411764,
+          "hora_label": "19h"
         },
         {
           "hora": 20,
           "kwh": 1.9475710171568628,
-          "cobertura": 0.999877450980392
+          "cobertura": 0.999877450980392,
+          "hora_label": "20h"
         },
         {
           "hora": 21,
           "kwh": 2.0211476715686274,
-          "cobertura": 0.999877450980392
+          "cobertura": 0.999877450980392,
+          "hora_label": "21h"
         },
         {
           "hora": 22,
           "kwh": 1.5606002450980392,
-          "cobertura": 0.9999080882352942
+          "cobertura": 0.9999080882352942,
+          "hora_label": "22h"
         },
         {
           "hora": 23,
           "kwh": 0.9768308823529411,
-          "cobertura": 1.0
+          "cobertura": 1.0,
+          "hora_label": "23h"
         }
       ],
       "perfil_semanal": [
@@ -19476,7 +19501,8 @@
           "lavandaria_kwh": 1.5352727272727271,
           "aquecimento_kwh": 8.140103896103897,
           "tensao_media": 239.8293046808174,
-          "noite_kwh": 2.3298116883116884
+          "noite_kwh": 2.3298116883116884,
+          "dia_nome": "segunda"
         },
         {
           "dia_semana": 1,
@@ -19486,7 +19512,8 @@
           "lavandaria_kwh": 3.0889487179487176,
           "aquecimento_kwh": 8.488102564102563,
           "tensao_media": 239.5951769250829,
-          "noite_kwh": 2.6921235042735043
+          "noite_kwh": 2.6921235042735043,
+          "dia_nome": "ter\u00e7a"
         },
         {
           "dia_semana": 2,
@@ -19496,7 +19523,8 @@
           "lavandaria_kwh": 2.2272051282051284,
           "aquecimento_kwh": 8.182615384615385,
           "tensao_media": 239.7507962092005,
-          "noite_kwh": 2.573598290598291
+          "noite_kwh": 2.573598290598291,
+          "dia_nome": "quarta"
         },
         {
           "dia_semana": 3,
@@ -19506,7 +19534,8 @@
           "lavandaria_kwh": 1.2222025316455696,
           "aquecimento_kwh": 7.445240506329114,
           "tensao_media": 239.6906474870048,
-          "noite_kwh": 2.5791696202531647
+          "noite_kwh": 2.5791696202531647,
+          "dia_nome": "quinta"
         },
         {
           "dia_semana": 4,
@@ -19516,7 +19545,8 @@
           "lavandaria_kwh": 2.2838589743589743,
           "aquecimento_kwh": 9.314794871794872,
           "tensao_media": 239.7131506263654,
-          "noite_kwh": 2.440830341880342
+          "noite_kwh": 2.440830341880342,
+          "dia_nome": "sexta"
         },
         {
           "dia_semana": 5,
@@ -19526,7 +19556,8 @@
           "lavandaria_kwh": 2.194311688311688,
           "aquecimento_kwh": 10.043116883116882,
           "tensao_media": 239.51448613948426,
-          "noite_kwh": 2.9693415584415583
+          "noite_kwh": 2.9693415584415583,
+          "dia_nome": "s\u00e1bado"
         },
         {
           "dia_semana": 6,
@@ -19536,7 +19567,8 @@
           "lavandaria_kwh": 3.0456103896103897,
           "aquecimento_kwh": 8.160662337662338,
           "tensao_media": 239.844610133209,
-          "noite_kwh": 4.669577056277056
+          "noite_kwh": 4.669577056277056,
+          "dia_nome": "domingo"
         }
       ],
       "pca": [
@@ -22806,8 +22838,14 @@
       "resumo_fim_semana": {
         "fim_de_semana_kwh": 30.195670995670994,
         "dia_util_kwh": 24.645039388347236,
-        "diferenca_pct": 22.522307714177277
-      }
+        "diferenca_pct": 22.522307714177277,
+        "conclusao": "Ao fim de semana consome-se 22.5% mais do que nos dias \u00fateis."
+      },
+      "pca_eixos": {
+        "x": "Padr\u00e3o de 21",
+        "y": "Padr\u00e3o de 20"
+      },
+      "pca_conclusao": "Os fins de semana aparecem misturados com os dias \u00fateis, o que sugere rotinas semelhantes."
     },
     "p3_previsao": {
       "mae_por_dobra": [
@@ -37513,7 +37551,14 @@
           "n_periodos": 5,
           "melhor": true
         }
-      ]
+      ],
+      "resumo_veredicto": {
+        "modelo": "ridge_filter",
+        "erro_kwh": 6.01628796443806,
+        "referencia_kwh": 6.623651136363637,
+        "melhoria_pct": 9.169612943398718,
+        "frase": "Prevemos o consumo de amanh\u00e3 com um erro m\u00e9dio de 6.0 kWh por dia. Repetir o mesmo dia da semana passada erra 6.6 kWh. Melhoramos 9.2%."
+      }
     },
     "p4_fluxo": {
       "serie": [
@@ -68056,38 +68101,3185 @@
           "distancia_esperado": 12.154330931277354,
           "limiar": 1.25,
           "classificacao": "falso",
-          "explicacao": "falha"
+          "explicacao": "falha",
+          "explicacao_simples": "falha do contador",
+          "acao": "ignorar"
         },
         {
           "data": "2007-10-28T00:00:00",
           "distancia_esperado": 8.543730188631324,
           "limiar": 1.25,
           "classificacao": "falso",
-          "explicacao": "feriado"
+          "explicacao": "feriado",
+          "explicacao_simples": "era feriado",
+          "acao": "ignorar"
         },
         {
           "data": "2007-08-18T00:00:00",
           "distancia_esperado": 7.693996969539216,
           "limiar": 1.25,
           "classificacao": "falso",
-          "explicacao": "feriado"
+          "explicacao": "feriado",
+          "explicacao_simples": "era feriado",
+          "acao": "ignorar"
         },
         {
           "data": "2007-09-25T00:00:00",
           "distancia_esperado": 7.224246114603542,
           "limiar": 1.25,
           "classificacao": "real",
-          "explicacao": "pico real"
+          "explicacao": "pico real",
+          "explicacao_simples": "pico de consumo",
+          "acao": "investigar"
         },
         {
           "data": "2007-03-04T00:00:00",
           "distancia_esperado": 5.1418260925375,
           "limiar": 1.25,
           "classificacao": "falso",
-          "explicacao": "feriado"
+          "explicacao": "feriado",
+          "explicacao_simples": "era feriado",
+          "acao": "ignorar"
         }
       ],
-      "recomendacao": "Recomendamos janela 7 dias e limiar 1.25: cerca de 6.17 falsos alarmes por m\u00eas e 84.3% das inje\u00e7\u00f5es encontradas, com ressalva do vi\u00e9s de sele\u00e7\u00e3o."
+      "recomendacao": "Recomendamos janela 7 dias e limiar 1.25: cerca de 6.17 falsos alarmes por m\u00eas e 84.3% das inje\u00e7\u00f5es encontradas, com ressalva do vi\u00e9s de sele\u00e7\u00e3o.",
+      "sensibilidades": [
+        {
+          "id": 0,
+          "janela": 7,
+          "limiar": 4.0,
+          "fa": 0.3888888888888889,
+          "recall": 0.14285714285714285,
+          "n_alarmes": 17,
+          "alarmes_mes": 0.9444444444444444,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 4.0,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 4.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 4.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 4.0,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 4.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "Os alarmes est\u00e3o mais equilibrados; h\u00e1 cerca de 0.4 falsos alarmes por m\u00eas e s\u00e3o encontradas 14.3% das anomalias de teste."
+        },
+        {
+          "id": 1,
+          "janela": 14,
+          "limiar": 4.0,
+          "fa": 0.05555555555555555,
+          "recall": 0.08571428571428572,
+          "n_alarmes": 7,
+          "alarmes_mes": 0.3888888888888889,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 4.0,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 4.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 4.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 4.0,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 4.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "Os alarmes est\u00e3o mais equilibrados; h\u00e1 cerca de 0.1 falsos alarmes por m\u00eas e s\u00e3o encontradas 8.6% das anomalias de teste."
+        },
+        {
+          "id": 2,
+          "janela": 30,
+          "limiar": 4.0,
+          "fa": 0.1111111111111111,
+          "recall": 0.02857142857142857,
+          "n_alarmes": 4,
+          "alarmes_mes": 0.2222222222222222,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 4.0,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 4.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 4.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 4.0,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 4.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "Os alarmes est\u00e3o mais equilibrados; h\u00e1 cerca de 0.1 falsos alarmes por m\u00eas e s\u00e3o encontradas 2.9% das anomalias de teste."
+        },
+        {
+          "id": 3,
+          "janela": 60,
+          "limiar": 4.0,
+          "fa": 0.0,
+          "recall": 0.014285714285714285,
+          "n_alarmes": 1,
+          "alarmes_mes": 0.05555555555555555,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 4.0,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 4.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 4.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 4.0,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 4.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "Os alarmes est\u00e3o mais equilibrados; h\u00e1 cerca de 0.0 falsos alarmes por m\u00eas e s\u00e3o encontradas 1.4% das anomalias de teste."
+        },
+        {
+          "id": 4,
+          "janela": 90,
+          "limiar": 4.0,
+          "fa": 0.05555555555555555,
+          "recall": 0.014285714285714285,
+          "n_alarmes": 3,
+          "alarmes_mes": 0.16666666666666666,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 4.0,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 4.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 4.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 4.0,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 4.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "Os alarmes est\u00e3o mais equilibrados; h\u00e1 cerca de 0.1 falsos alarmes por m\u00eas e s\u00e3o encontradas 1.4% das anomalias de teste."
+        },
+        {
+          "id": 5,
+          "janela": 7,
+          "limiar": 3.5,
+          "fa": 0.6666666666666666,
+          "recall": 0.17142857142857143,
+          "n_alarmes": 25,
+          "alarmes_mes": 1.3888888888888888,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 3.5,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 3.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 3.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 3.5,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 3.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "Os alarmes est\u00e3o mais equilibrados; h\u00e1 cerca de 0.7 falsos alarmes por m\u00eas e s\u00e3o encontradas 17.1% das anomalias de teste."
+        },
+        {
+          "id": 6,
+          "janela": 14,
+          "limiar": 3.5,
+          "fa": 0.1111111111111111,
+          "recall": 0.08571428571428572,
+          "n_alarmes": 8,
+          "alarmes_mes": 0.4444444444444444,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 3.5,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 3.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 3.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 3.5,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 3.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "Os alarmes est\u00e3o mais equilibrados; h\u00e1 cerca de 0.1 falsos alarmes por m\u00eas e s\u00e3o encontradas 8.6% das anomalias de teste."
+        },
+        {
+          "id": 7,
+          "janela": 30,
+          "limiar": 3.5,
+          "fa": 0.1111111111111111,
+          "recall": 0.08571428571428572,
+          "n_alarmes": 8,
+          "alarmes_mes": 0.4444444444444444,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 3.5,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 3.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 3.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 3.5,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 3.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "Os alarmes est\u00e3o mais equilibrados; h\u00e1 cerca de 0.1 falsos alarmes por m\u00eas e s\u00e3o encontradas 8.6% das anomalias de teste."
+        },
+        {
+          "id": 8,
+          "janela": 60,
+          "limiar": 3.5,
+          "fa": 0.05555555555555555,
+          "recall": 0.05714285714285714,
+          "n_alarmes": 6,
+          "alarmes_mes": 0.3333333333333333,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 3.5,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 3.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 3.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 3.5,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 3.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "Os alarmes est\u00e3o mais equilibrados; h\u00e1 cerca de 0.1 falsos alarmes por m\u00eas e s\u00e3o encontradas 5.7% das anomalias de teste."
+        },
+        {
+          "id": 9,
+          "janela": 90,
+          "limiar": 3.5,
+          "fa": 0.1111111111111111,
+          "recall": 0.04285714285714286,
+          "n_alarmes": 6,
+          "alarmes_mes": 0.3333333333333333,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 3.5,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 3.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 3.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 3.5,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 3.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "Os alarmes est\u00e3o mais equilibrados; h\u00e1 cerca de 0.1 falsos alarmes por m\u00eas e s\u00e3o encontradas 4.3% das anomalias de teste."
+        },
+        {
+          "id": 10,
+          "janela": 7,
+          "limiar": 3.0,
+          "fa": 0.9444444444444444,
+          "recall": 0.2571428571428571,
+          "n_alarmes": 37,
+          "alarmes_mes": 2.0555555555555554,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 3.0,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 3.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 3.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 3.0,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 3.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "Os alarmes est\u00e3o mais equilibrados; h\u00e1 cerca de 0.9 falsos alarmes por m\u00eas e s\u00e3o encontradas 25.7% das anomalias de teste."
+        },
+        {
+          "id": 11,
+          "janela": 14,
+          "limiar": 3.0,
+          "fa": 0.2222222222222222,
+          "recall": 0.15714285714285714,
+          "n_alarmes": 15,
+          "alarmes_mes": 0.8333333333333334,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 3.0,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 3.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 3.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 3.0,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 3.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "Os alarmes est\u00e3o mais equilibrados; h\u00e1 cerca de 0.2 falsos alarmes por m\u00eas e s\u00e3o encontradas 15.7% das anomalias de teste."
+        },
+        {
+          "id": 12,
+          "janela": 30,
+          "limiar": 3.0,
+          "fa": 0.2222222222222222,
+          "recall": 0.11428571428571428,
+          "n_alarmes": 13,
+          "alarmes_mes": 0.7222222222222222,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 3.0,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 3.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 3.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 3.0,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 3.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "Os alarmes est\u00e3o mais equilibrados; h\u00e1 cerca de 0.2 falsos alarmes por m\u00eas e s\u00e3o encontradas 11.4% das anomalias de teste."
+        },
+        {
+          "id": 13,
+          "janela": 60,
+          "limiar": 3.0,
+          "fa": 0.16666666666666666,
+          "recall": 0.07142857142857142,
+          "n_alarmes": 9,
+          "alarmes_mes": 0.5,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 3.0,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 3.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 3.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 3.0,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 3.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "Os alarmes est\u00e3o mais equilibrados; h\u00e1 cerca de 0.2 falsos alarmes por m\u00eas e s\u00e3o encontradas 7.1% das anomalias de teste."
+        },
+        {
+          "id": 14,
+          "janela": 90,
+          "limiar": 3.0,
+          "fa": 0.16666666666666666,
+          "recall": 0.05714285714285714,
+          "n_alarmes": 8,
+          "alarmes_mes": 0.4444444444444444,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 3.0,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 3.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 3.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 3.0,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 3.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "Os alarmes est\u00e3o mais equilibrados; h\u00e1 cerca de 0.2 falsos alarmes por m\u00eas e s\u00e3o encontradas 5.7% das anomalias de teste."
+        },
+        {
+          "id": 15,
+          "janela": 7,
+          "limiar": 2.5,
+          "fa": 2.0,
+          "recall": 0.37142857142857144,
+          "n_alarmes": 66,
+          "alarmes_mes": 3.6666666666666665,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 2.5,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 2.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 2.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 2.5,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 2.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 2.0 falsos alarmes por m\u00eas e s\u00e3o encontradas 37.1% das anomalias de teste."
+        },
+        {
+          "id": 16,
+          "janela": 14,
+          "limiar": 2.5,
+          "fa": 0.6666666666666666,
+          "recall": 0.22857142857142856,
+          "n_alarmes": 29,
+          "alarmes_mes": 1.6111111111111112,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 2.5,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 2.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 2.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 2.5,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 2.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "Os alarmes est\u00e3o mais equilibrados; h\u00e1 cerca de 0.7 falsos alarmes por m\u00eas e s\u00e3o encontradas 22.9% das anomalias de teste."
+        },
+        {
+          "id": 17,
+          "janela": 30,
+          "limiar": 2.5,
+          "fa": 0.3333333333333333,
+          "recall": 0.17142857142857143,
+          "n_alarmes": 20,
+          "alarmes_mes": 1.1111111111111112,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 2.5,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 2.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 2.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 2.5,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 2.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "Os alarmes est\u00e3o mais equilibrados; h\u00e1 cerca de 0.3 falsos alarmes por m\u00eas e s\u00e3o encontradas 17.1% das anomalias de teste."
+        },
+        {
+          "id": 18,
+          "janela": 60,
+          "limiar": 2.5,
+          "fa": 0.2777777777777778,
+          "recall": 0.08571428571428572,
+          "n_alarmes": 13,
+          "alarmes_mes": 0.7222222222222222,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 2.5,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 2.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 2.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 2.5,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 2.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "Os alarmes est\u00e3o mais equilibrados; h\u00e1 cerca de 0.3 falsos alarmes por m\u00eas e s\u00e3o encontradas 8.6% das anomalias de teste."
+        },
+        {
+          "id": 19,
+          "janela": 90,
+          "limiar": 2.5,
+          "fa": 0.3333333333333333,
+          "recall": 0.1,
+          "n_alarmes": 15,
+          "alarmes_mes": 0.8333333333333334,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 2.5,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 2.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 2.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 2.5,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 2.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "Os alarmes est\u00e3o mais equilibrados; h\u00e1 cerca de 0.3 falsos alarmes por m\u00eas e s\u00e3o encontradas 10.0% das anomalias de teste."
+        },
+        {
+          "id": 20,
+          "janela": 7,
+          "limiar": 2.0,
+          "fa": 3.0,
+          "recall": 0.4714285714285714,
+          "n_alarmes": 92,
+          "alarmes_mes": 5.111111111111111,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 2.0,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 2.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 2.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 2.0,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 2.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 3.0 falsos alarmes por m\u00eas e s\u00e3o encontradas 47.1% das anomalias de teste."
+        },
+        {
+          "id": 21,
+          "janela": 14,
+          "limiar": 2.0,
+          "fa": 1.9444444444444444,
+          "recall": 0.38571428571428573,
+          "n_alarmes": 68,
+          "alarmes_mes": 3.7777777777777777,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 2.0,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 2.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 2.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 2.0,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 2.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 1.9 falsos alarmes por m\u00eas e s\u00e3o encontradas 38.6% das anomalias de teste."
+        },
+        {
+          "id": 22,
+          "janela": 30,
+          "limiar": 2.0,
+          "fa": 1.3888888888888888,
+          "recall": 0.3142857142857143,
+          "n_alarmes": 52,
+          "alarmes_mes": 2.888888888888889,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 2.0,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 2.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 2.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 2.0,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 2.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "Os alarmes est\u00e3o mais equilibrados; h\u00e1 cerca de 1.4 falsos alarmes por m\u00eas e s\u00e3o encontradas 31.4% das anomalias de teste."
+        },
+        {
+          "id": 23,
+          "janela": 60,
+          "limiar": 2.0,
+          "fa": 1.1111111111111112,
+          "recall": 0.2,
+          "n_alarmes": 37,
+          "alarmes_mes": 2.0555555555555554,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 2.0,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 2.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 2.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 2.0,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 2.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 1.1 falsos alarmes por m\u00eas e s\u00e3o encontradas 20.0% das anomalias de teste."
+        },
+        {
+          "id": 24,
+          "janela": 90,
+          "limiar": 2.0,
+          "fa": 0.8888888888888888,
+          "recall": 0.17142857142857143,
+          "n_alarmes": 33,
+          "alarmes_mes": 1.8333333333333333,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 2.0,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 2.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 2.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 2.0,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 2.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "Os alarmes est\u00e3o mais equilibrados; h\u00e1 cerca de 0.9 falsos alarmes por m\u00eas e s\u00e3o encontradas 17.1% das anomalias de teste."
+        },
+        {
+          "id": 25,
+          "janela": 7,
+          "limiar": 1.5,
+          "fa": 5.0,
+          "recall": 0.7285714285714285,
+          "n_alarmes": 162,
+          "alarmes_mes": 9.0,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 1.5,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 1.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 1.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 1.5,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 1.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 5.0 falsos alarmes por m\u00eas e s\u00e3o encontradas 72.9% das anomalias de teste."
+        },
+        {
+          "id": 26,
+          "janela": 14,
+          "limiar": 1.5,
+          "fa": 3.888888888888889,
+          "recall": 0.6,
+          "n_alarmes": 130,
+          "alarmes_mes": 7.222222222222222,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 1.5,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 1.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 1.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 1.5,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 1.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 3.9 falsos alarmes por m\u00eas e s\u00e3o encontradas 60.0% das anomalias de teste."
+        },
+        {
+          "id": 27,
+          "janela": 30,
+          "limiar": 1.5,
+          "fa": 3.0,
+          "recall": 0.4714285714285714,
+          "n_alarmes": 100,
+          "alarmes_mes": 5.555555555555555,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 1.5,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 1.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 1.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 1.5,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 1.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 3.0 falsos alarmes por m\u00eas e s\u00e3o encontradas 47.1% das anomalias de teste."
+        },
+        {
+          "id": 28,
+          "janela": 60,
+          "limiar": 1.5,
+          "fa": 2.2777777777777777,
+          "recall": 0.34285714285714286,
+          "n_alarmes": 84,
+          "alarmes_mes": 4.666666666666667,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 1.5,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 1.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 1.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 1.5,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 1.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "Os alarmes est\u00e3o mais equilibrados; h\u00e1 cerca de 2.3 falsos alarmes por m\u00eas e s\u00e3o encontradas 34.3% das anomalias de teste."
+        },
+        {
+          "id": 29,
+          "janela": 90,
+          "limiar": 1.5,
+          "fa": 2.6666666666666665,
+          "recall": 0.32857142857142857,
+          "n_alarmes": 84,
+          "alarmes_mes": 4.666666666666667,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 1.5,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 1.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 1.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 1.5,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 1.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 2.7 falsos alarmes por m\u00eas e s\u00e3o encontradas 32.9% das anomalias de teste."
+        },
+        {
+          "id": 30,
+          "janela": 7,
+          "limiar": 1.25,
+          "fa": 6.166666666666667,
+          "recall": 0.8428571428571429,
+          "n_alarmes": 198,
+          "alarmes_mes": 11.0,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 1.25,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 1.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 1.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 1.25,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 1.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 6.2 falsos alarmes por m\u00eas e s\u00e3o encontradas 84.3% das anomalias de teste."
+        },
+        {
+          "id": 31,
+          "janela": 14,
+          "limiar": 1.25,
+          "fa": 5.222222222222222,
+          "recall": 0.7,
+          "n_alarmes": 171,
+          "alarmes_mes": 9.5,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 1.25,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 1.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 1.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 1.25,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 1.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 5.2 falsos alarmes por m\u00eas e s\u00e3o encontradas 70.0% das anomalias de teste."
+        },
+        {
+          "id": 32,
+          "janela": 30,
+          "limiar": 1.25,
+          "fa": 4.0,
+          "recall": 0.5571428571428572,
+          "n_alarmes": 131,
+          "alarmes_mes": 7.277777777777778,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 1.25,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 1.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 1.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 1.25,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 1.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 4.0 falsos alarmes por m\u00eas e s\u00e3o encontradas 55.7% das anomalias de teste."
+        },
+        {
+          "id": 33,
+          "janela": 60,
+          "limiar": 1.25,
+          "fa": 3.5555555555555554,
+          "recall": 0.4714285714285714,
+          "n_alarmes": 123,
+          "alarmes_mes": 6.833333333333333,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 1.25,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 1.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 1.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 1.25,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 1.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 3.6 falsos alarmes por m\u00eas e s\u00e3o encontradas 47.1% das anomalias de teste."
+        },
+        {
+          "id": 34,
+          "janela": 90,
+          "limiar": 1.25,
+          "fa": 3.611111111111111,
+          "recall": 0.4,
+          "n_alarmes": 114,
+          "alarmes_mes": 6.333333333333333,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 1.25,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 1.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 1.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 1.25,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 1.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 3.6 falsos alarmes por m\u00eas e s\u00e3o encontradas 40.0% das anomalias de teste."
+        },
+        {
+          "id": 35,
+          "janela": 7,
+          "limiar": 1.0,
+          "fa": 7.888888888888889,
+          "recall": 0.8857142857142857,
+          "n_alarmes": 249,
+          "alarmes_mes": 13.833333333333334,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 1.0,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 1.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 1.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 1.0,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 1.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 7.9 falsos alarmes por m\u00eas e s\u00e3o encontradas 88.6% das anomalias de teste."
+        },
+        {
+          "id": 36,
+          "janela": 14,
+          "limiar": 1.0,
+          "fa": 7.222222222222222,
+          "recall": 0.7857142857142857,
+          "n_alarmes": 223,
+          "alarmes_mes": 12.38888888888889,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 1.0,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 1.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 1.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 1.0,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 1.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 7.2 falsos alarmes por m\u00eas e s\u00e3o encontradas 78.6% das anomalias de teste."
+        },
+        {
+          "id": 37,
+          "janela": 30,
+          "limiar": 1.0,
+          "fa": 5.555555555555555,
+          "recall": 0.6714285714285714,
+          "n_alarmes": 183,
+          "alarmes_mes": 10.166666666666666,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 1.0,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 1.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 1.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 1.0,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 1.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 5.6 falsos alarmes por m\u00eas e s\u00e3o encontradas 67.1% das anomalias de teste."
+        },
+        {
+          "id": 38,
+          "janela": 60,
+          "limiar": 1.0,
+          "fa": 5.555555555555555,
+          "recall": 0.5714285714285714,
+          "n_alarmes": 181,
+          "alarmes_mes": 10.055555555555555,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 1.0,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 1.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 1.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 1.0,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 1.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 5.6 falsos alarmes por m\u00eas e s\u00e3o encontradas 57.1% das anomalias de teste."
+        },
+        {
+          "id": 39,
+          "janela": 90,
+          "limiar": 1.0,
+          "fa": 5.166666666666667,
+          "recall": 0.5428571428571428,
+          "n_alarmes": 163,
+          "alarmes_mes": 9.055555555555555,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 1.0,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 1.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 1.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 1.0,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 1.0,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 5.2 falsos alarmes por m\u00eas e s\u00e3o encontradas 54.3% das anomalias de teste."
+        },
+        {
+          "id": 40,
+          "janela": 7,
+          "limiar": 0.75,
+          "fa": 10.277777777777779,
+          "recall": 0.9285714285714286,
+          "n_alarmes": 312,
+          "alarmes_mes": 17.333333333333332,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 0.75,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 0.75,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 0.75,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 0.75,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 0.75,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 10.3 falsos alarmes por m\u00eas e s\u00e3o encontradas 92.9% das anomalias de teste."
+        },
+        {
+          "id": 41,
+          "janela": 14,
+          "limiar": 0.75,
+          "fa": 9.833333333333334,
+          "recall": 0.8857142857142857,
+          "n_alarmes": 300,
+          "alarmes_mes": 16.666666666666668,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 0.75,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 0.75,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 0.75,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 0.75,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 0.75,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 9.8 falsos alarmes por m\u00eas e s\u00e3o encontradas 88.6% das anomalias de teste."
+        },
+        {
+          "id": 42,
+          "janela": 30,
+          "limiar": 0.75,
+          "fa": 8.11111111111111,
+          "recall": 0.7285714285714285,
+          "n_alarmes": 247,
+          "alarmes_mes": 13.722222222222221,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 0.75,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 0.75,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 0.75,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 0.75,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 0.75,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 8.1 falsos alarmes por m\u00eas e s\u00e3o encontradas 72.9% das anomalias de teste."
+        },
+        {
+          "id": 43,
+          "janela": 60,
+          "limiar": 0.75,
+          "fa": 7.944444444444445,
+          "recall": 0.7714285714285715,
+          "n_alarmes": 243,
+          "alarmes_mes": 13.5,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 0.75,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 0.75,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 0.75,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 0.75,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 0.75,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 7.9 falsos alarmes por m\u00eas e s\u00e3o encontradas 77.1% das anomalias de teste."
+        },
+        {
+          "id": 44,
+          "janela": 90,
+          "limiar": 0.75,
+          "fa": 7.611111111111111,
+          "recall": 0.6428571428571429,
+          "n_alarmes": 228,
+          "alarmes_mes": 12.666666666666666,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 0.75,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 0.75,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 0.75,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 0.75,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 0.75,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 7.6 falsos alarmes por m\u00eas e s\u00e3o encontradas 64.3% das anomalias de teste."
+        },
+        {
+          "id": 45,
+          "janela": 7,
+          "limiar": 0.5,
+          "fa": 12.555555555555555,
+          "recall": 0.9714285714285714,
+          "n_alarmes": 379,
+          "alarmes_mes": 21.055555555555557,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 0.5,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 0.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 0.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 0.5,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 0.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 12.6 falsos alarmes por m\u00eas e s\u00e3o encontradas 97.1% das anomalias de teste."
+        },
+        {
+          "id": 46,
+          "janela": 14,
+          "limiar": 0.5,
+          "fa": 12.38888888888889,
+          "recall": 0.9428571428571428,
+          "n_alarmes": 373,
+          "alarmes_mes": 20.72222222222222,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 0.5,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 0.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 0.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 0.5,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 0.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 12.4 falsos alarmes por m\u00eas e s\u00e3o encontradas 94.3% das anomalias de teste."
+        },
+        {
+          "id": 47,
+          "janela": 30,
+          "limiar": 0.5,
+          "fa": 11.11111111111111,
+          "recall": 0.8428571428571429,
+          "n_alarmes": 334,
+          "alarmes_mes": 18.555555555555557,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 0.5,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 0.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 0.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 0.5,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 0.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 11.1 falsos alarmes por m\u00eas e s\u00e3o encontradas 84.3% das anomalias de teste."
+        },
+        {
+          "id": 48,
+          "janela": 60,
+          "limiar": 0.5,
+          "fa": 10.5,
+          "recall": 0.8571428571428571,
+          "n_alarmes": 317,
+          "alarmes_mes": 17.61111111111111,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 0.5,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 0.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 0.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 0.5,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 0.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 10.5 falsos alarmes por m\u00eas e s\u00e3o encontradas 85.7% das anomalias de teste."
+        },
+        {
+          "id": 49,
+          "janela": 90,
+          "limiar": 0.5,
+          "fa": 10.0,
+          "recall": 0.8,
+          "n_alarmes": 302,
+          "alarmes_mes": 16.77777777777778,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 0.5,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 0.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 0.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 0.5,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 0.5,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 10.0 falsos alarmes por m\u00eas e s\u00e3o encontradas 80.0% das anomalias de teste."
+        },
+        {
+          "id": 50,
+          "janela": 7,
+          "limiar": 0.25,
+          "fa": 15.833333333333334,
+          "recall": 0.9857142857142858,
+          "n_alarmes": 464,
+          "alarmes_mes": 25.77777777777778,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 0.25,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 0.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 0.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 0.25,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 0.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 15.8 falsos alarmes por m\u00eas e s\u00e3o encontradas 98.6% das anomalias de teste."
+        },
+        {
+          "id": 51,
+          "janela": 14,
+          "limiar": 0.25,
+          "fa": 14.666666666666666,
+          "recall": 0.9571428571428572,
+          "n_alarmes": 443,
+          "alarmes_mes": 24.61111111111111,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 0.25,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 0.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 0.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 0.25,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 0.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 14.7 falsos alarmes por m\u00eas e s\u00e3o encontradas 95.7% das anomalias de teste."
+        },
+        {
+          "id": 52,
+          "janela": 30,
+          "limiar": 0.25,
+          "fa": 14.555555555555555,
+          "recall": 0.9142857142857143,
+          "n_alarmes": 424,
+          "alarmes_mes": 23.555555555555557,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 0.25,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 0.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 0.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 0.25,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 0.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 14.6 falsos alarmes por m\u00eas e s\u00e3o encontradas 91.4% das anomalias de teste."
+        },
+        {
+          "id": 53,
+          "janela": 60,
+          "limiar": 0.25,
+          "fa": 13.777777777777779,
+          "recall": 0.8857142857142857,
+          "n_alarmes": 409,
+          "alarmes_mes": 22.72222222222222,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 0.25,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 0.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 0.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 0.25,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 0.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 13.8 falsos alarmes por m\u00eas e s\u00e3o encontradas 88.6% das anomalias de teste."
+        },
+        {
+          "id": 54,
+          "janela": 90,
+          "limiar": 0.25,
+          "fa": 12.277777777777779,
+          "recall": 0.8428571428571429,
+          "n_alarmes": 371,
+          "alarmes_mes": 20.61111111111111,
+          "alarmes": [
+            {
+              "data": "2007-05-01T00:00:00",
+              "distancia_esperado": 12.154330931277354,
+              "limiar": 0.25,
+              "classificacao": "falso",
+              "explicacao": "falha",
+              "explicacao_simples": "falha do contador",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-10-28T00:00:00",
+              "distancia_esperado": 8.543730188631324,
+              "limiar": 0.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-08-18T00:00:00",
+              "distancia_esperado": 7.693996969539216,
+              "limiar": 0.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            },
+            {
+              "data": "2007-09-25T00:00:00",
+              "distancia_esperado": 7.224246114603542,
+              "limiar": 0.25,
+              "classificacao": "real",
+              "explicacao": "pico real",
+              "explicacao_simples": "pico de consumo",
+              "acao": "investigar"
+            },
+            {
+              "data": "2007-03-04T00:00:00",
+              "distancia_esperado": 5.1418260925375,
+              "limiar": 0.25,
+              "classificacao": "falso",
+              "explicacao": "feriado",
+              "explicacao_simples": "era feriado",
+              "acao": "ignorar"
+            }
+          ],
+          "frase": "A maioria dos alarmes \u00e9 falsa; h\u00e1 cerca de 12.3 falsos alarmes por m\u00eas e s\u00e3o encontradas 84.3% das anomalias de teste."
+        }
+      ]
     },
     "ausencias": {
       "episodios": [

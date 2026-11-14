@@ -42,3 +42,19 @@ As cinco simplificações foram aplicadas, sem páginas ou controlos novos:
 - `bash scripts/verify_python.sh`: verde, incluindo NB01–NB06.
 
 Os números apresentados continuam a vir dos artefactos gerados por Python. A interface não calcula estatística.
+
+## Teste dos 16 anos
+
+Capturas novas: `docs/capturas/16anos-1440-p1.png`, `16anos-1440-p2.png`, `16anos-1440-p3.png`, `16anos-1440-p4.png`, `16anos-390-p3.png` e `16anos-390-p4.png`. A consola não apresentou erros da aplicação; apenas a mensagem informativa do React DevTools.
+
+| Gráfico / visual | R1 frase, eixos, cores, como ler, significado | R2 unidades, datas e dias legíveis | R3 sem jargão visível por defeito | R4 sem ferramentas Plotly e no máximo um visual por secção |
+|---|---|---|---|---|
+| P1 calendário de leituras em falta | Sim — título em pergunta, legenda verde/amarelo/vermelho e duas linhas de interpretação | Sim — percentagem, datas em `dd/mm/aaaa` nos detalhes e dias da semana abreviados com legenda | Sim | Sim |
+| P2 perfil médio | Sim — título afirmativo, energia por dia (kWh), legenda e conclusão Python | Sim — `kWh/dia`, horas em `00h` e dias por nome | Sim | Sim |
+| P2 mapa dos dias parecidos | Sim — título, cores por tipo de dia, como ler e conclusão Python | Sim — datas em PT no hover e eixos descritivos vindos de Python | Sim | Sim |
+| P3 previsão | Sim — frase de resultado, legenda Real/Previsão/referência, como ler e significado | Sim — `kWh/dia` e datas no eixo | Sim; detalhes técnicos estão fechados | Sim |
+| P4 distância ao esperado | Sim — título, unidade de distância, linha de leitura e significado | Sim — datas em PT, falsos alarmes/mês e percentagem de anomalias encontradas | Sim | Sim — barra Plotly escondida |
+
+O teste `dashboard/scripts/verify-contract.mjs` falha se os termos proibidos aparecerem no texto visível por defeito. Os nomes técnicos só aparecem dentro de “Saiba mais”.
+
+Capturas finais após a correção de acessibilidade: `docs/capturas/16anos-final-1440-p4.png` e `docs/capturas/16anos-final-390-p4.png`. O snapshot confirma datas `dd/mm/aaaa`, unidades nos valores e a barra de ferramentas Plotly escondida.

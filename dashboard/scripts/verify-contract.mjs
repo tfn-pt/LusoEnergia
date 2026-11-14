@@ -30,3 +30,13 @@ exige(p3.previsto_vs_real.every((r) => ['data', 'real', 'previsto', 'baseline', 
 const p4 = JSON.parse(await readFile(resolve(base, 'p4_fluxo.json'), 'utf8')).dados;
 exige(p4.serie.some((r) => r.sinal === 'A') && p4.serie.some((r) => r.sinal === 'B') && p4.serie.some((r) => r.sinal === 'C'), 'P4: faltam sinais A/B/C.');
 console.log('verify_dashboard: cinco contratos JSON válidos e abaixo de 2 MB.');
+const proibidos = ['PCA', 'componente', 'PC1', 'PC2', 'MAE', 'RMSE', 'MASE', 'EWMA', 'z-score', 'limiar z', 'ADWIN', 'recall', 'baseline', 'lag', 'dobra', 'RFE', 'Lasso', 'escalão', 'missing', 't-SNE'];
+const paginas = ['src/App.jsx', 'src/pages/Pagina1.jsx', 'src/pages/Pagina2.jsx', 'src/pages/Pagina3.jsx', 'src/pages/Pagina4.jsx'];
+for (const pagina of paginas) {
+  let texto = await readFile(resolve(pagina), 'utf8');
+  let anterior;
+  do { anterior = texto; texto = texto.replace(/\{[^{}]*\}/g, ''); } while (texto !== anterior);
+  texto = texto.replace(/<[^>]+>/g, ' ');
+  for (const termo of proibidos) exige(!texto.toLocaleLowerCase().includes(termo.toLocaleLowerCase()), `${pagina}: termo proibido no texto visível: ${termo}`);
+}
+console.log('verify_dashboard: texto visível sem jargão proibido.');

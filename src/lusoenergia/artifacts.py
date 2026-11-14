@@ -41,6 +41,8 @@ def validar_artefacto(nome: str, artefacto: dict) -> None:
     if nome == "p2_perfis" and "resumo_fim_semana" in dados:
         if not {"fim_de_semana_kwh", "dia_util_kwh", "diferenca_pct"}.issubset(dados["resumo_fim_semana"]):
             raise ValueError("resumo_fim_semana incompleto.")
+        if "pca_eixos" in dados and not {"x", "y"}.issubset(dados["pca_eixos"]):
+            raise ValueError("pca_eixos incompleto.")
     if nome == "p3_previsao":
         _validar_previsoes(dados)
     if nome == "p4_fluxo":
@@ -48,6 +50,9 @@ def validar_artefacto(nome: str, artefacto: dict) -> None:
         for linha in dados.get("alarmes_observados", []):
             if not {"data", "distancia_esperado", "limiar", "classificacao", "explicacao"}.issubset(linha):
                 raise ValueError("alarmes_observados incompleto.")
+        for linha in dados.get("sensibilidades", []):
+            if not {"id", "janela", "limiar", "fa", "recall", "n_alarmes", "frase", "alarmes"}.issubset(linha):
+                raise ValueError("sensibilidades incompleto.")
 
 
 def _validar_kpis(kpis):
@@ -140,6 +145,10 @@ def _dados_p1(df, diario, cfg):
             "dias_sem_leituras": int(len(dias_sem_leituras)),
             "dia_sem_leituras": dias_sem_leituras[0].date().isoformat() if len(dias_sem_leituras) else None,
             "maior_lacuna_min": int(gaps["min"].max()) if not gaps.empty else 0}
+    pior = dias_sem_leituras[0].date().strftime("%d/%m/%Y") if len(dias_sem_leituras) else "nenhum dia"
+    pct_pt = f"{kpis['missing_pct']:.1f}".replace('.', ',')
+    kpis["conclusao"] = (f"Só {pct_pt}% das leituras faltam; o pior dia foi {pior} "
+                         f"({'sem leituras o dia todo' if len(dias_sem_leituras) else 'sem um dia totalmente vazio'}).")
     return {"missing_por_dia": missing.to_dict("records"),
             "lacunas": gaps[["inicio", "fim", "min", "escalao"]].to_dict("records"),
             "kpis": kpis}
@@ -160,13 +169,34 @@ def _dados_p2(df, cfg):
     fim = semanal[semanal.dia_semana.isin([5, 6])].kwh.mean()
     util = semanal[~semanal.dia_semana.isin([5, 6])].kwh.mean()
     diferenca = (fim - util) / util * 100 if util else None
+    diario["hora_label"] = diario["hora"].map(lambda h: f"{int(h):02d}h")
+    nomes_dias = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"]
+    semanal["dia_nome"] = semanal["dia_semana"].map(lambda d: nomes_dias[int(d)])
+    x_load = modelo["loadings"].iloc[:, 0] if hasattr(modelo["loadings"], "iloc") else None
+    pca_eixos = {"x": "Perfil diário resumido", "y": "Perfil diário contrastante"}
+    if x_load is not None:
+        ordem = x_load.abs().sort_values(ascending=False).index
+        pca_eixos = {"x": f"Padrão de {ordem[0]}", "y": f"Padrão de {ordem[1]}"}
+    pca_conclusao = _conclusao_pca(scores)
+    conclusao = f"Ao fim de semana consome-se {abs(diferenca):.1f}% {'mais' if diferenca >= 0 else 'menos'} do que nos dias úteis."
     return {"perfil_diario": diario.to_dict("records"),
             "perfil_semanal": semanal.to_dict("records"),
             "pca": scores.to_dict("records"),
             "variancia_explicada": modelo["variancia_explicada"],
             "resumo_fim_semana": {"fim_de_semana_kwh": fim,
                                    "dia_util_kwh": util,
-                                   "diferenca_pct": diferenca}}
+                                   "diferenca_pct": diferenca,
+                                   "conclusao": conclusao},
+            "pca_eixos": pca_eixos, "pca_conclusao": pca_conclusao}
+
+
+def _conclusao_pca(scores):
+    """Resume a sobreposição visual dos dois grupos de dias."""
+    medias = scores.groupby("grupo")["pc1"].mean() if "pc1" in scores else pd.Series()
+    separados = len(medias) == 2 and abs(medias.iloc[0] - medias.iloc[1]) > scores.pc1.std()
+    return ("Os fins de semana aparecem mais juntos do que misturados com os dias úteis, "
+            "o que sugere um padrão de calendário." if separados else
+            "Os fins de semana aparecem misturados com os dias úteis, o que sugere rotinas semelhantes.")
 
 
 def _dados_p3(diario, cfg):
@@ -187,7 +217,23 @@ def _dados_p3(diario, cfg):
             "delta_mae_submedicoes": delta.to_dict("records"),
             "previsto_vs_real": previsoes.to_dict("records"),
             "erro_por_periodo": _erro_por_periodo(pred),
-            "comparacao_referencia": _comparacao_referencia(metricas)}
+            "comparacao_referencia": _comparacao_referencia(metricas),
+            "resumo_veredicto": _resumo_veredicto(previsoes)}
+
+
+def _resumo_veredicto(previsoes):
+    """Escolhe o melhor modelo e traduz o erro para uma frase operacional."""
+    modelos = [m for m in previsoes.modelo.unique() if m != "baseline_lag"]
+    medias = {m: previsoes.loc[previsoes.modelo == m, "real"].sub(
+        previsoes.loc[previsoes.modelo == m, "previsto"]).abs().mean() for m in modelos}
+    melhor = min(medias, key=medias.get)
+    ref = previsoes.loc[previsoes.modelo == "baseline_lag", "real"].sub(
+        previsoes.loc[previsoes.modelo == "baseline_lag", "baseline"]).abs().mean()
+    melhoria = (ref - medias[melhor]) / ref * 100 if ref else 0
+    return {"modelo": melhor, "erro_kwh": medias[melhor], "referencia_kwh": ref,
+            "melhoria_pct": melhoria,
+            "frase": (f"Prevemos o consumo de amanhã com um erro médio de {medias[melhor]:.1f} kWh por dia. "
+                      f"Repetir o mesmo dia da semana passada erra {ref:.1f} kWh. Melhoramos {melhoria:.1f}%.")}
 
 
 def _comparacao_referencia(metricas):
@@ -268,14 +314,40 @@ def _dados_p4(df, diario, cfg, grelha):
     observados = [{"data": r.data, "distancia_esperado": abs(r.z),
                    "limiar": selecionada["limiar"],
                    "classificacao": r.classificacao,
-                   "explicacao": r.explicacao} for r in alarmes.itertuples()]
+                   "explicacao": r.explicacao, "explicacao_simples": _explicacao_simples(r.explicacao),
+                   "acao": "investigar" if r.classificacao == "real" else "ignorar"} for r in alarmes.itertuples()]
     recomendacao = (f"Recomendamos janela {selecionada['janela']} dias e limiar "
                     f"{selecionada['limiar']:.2f}: cerca de {selecionada['fa']:.2f} "
                     f"falsos alarmes por mês e {selecionada['recall'] * 100:.1f}% "
                     "das injeções encontradas, com ressalva do viés de seleção.")
+    sensibilidades = []
+    for i, r in enumerate(sorted([r for r in grelha if r["ewma_alpha"] == selecionada["ewma_alpha"]], key=lambda x: x["limiar"], reverse=True)):
+        linhas_alarm = classificar_alarmes_zscore(diario, cfg, feriados, ferias, float(r["limiar"]), n=5)
+        alarmes_sens = [{"data": a.data, "distancia_esperado": abs(a.z), "limiar": r["limiar"],
+                         "classificacao": a.classificacao, "explicacao": a.explicacao,
+                         "explicacao_simples": _explicacao_simples(a.explicacao),
+                         "acao": "investigar" if a.classificacao == "real" else "ignorar"}
+                        for a in linhas_alarm.itertuples()]
+        meses = diario.index.to_period("M").nunique()
+        alarmes_mes = r["n_alarmes"] / meses if meses else r["n_alarmes"]
+        falsos_pct = r["fa"] / alarmes_mes if alarmes_mes else 0
+        prefixo = "A maioria dos alarmes é falsa; " if falsos_pct > 0.5 else "Os alarmes estão mais equilibrados; "
+        sensibilidades.append({"id": i, "janela": r["janela"], "limiar": r["limiar"], "fa": r["fa"],
+                               "recall": r["recall"], "n_alarmes": r["n_alarmes"], "alarmes_mes": alarmes_mes,
+                               "alarmes": alarmes_sens,
+                               "frase": (prefixo + f"há cerca de {r['fa']:.1f} falsos alarmes por mês "
+                                         f"e são encontradas {r['recall'] * 100:.1f}% das anomalias de teste.")})
     return {"serie": serie.to_dict("records"), "adwin": adwin.to_dict("records"),
             "grelha_alarmes": grelha, "n_alarmes": contagens,
-            "alarmes_observados": observados, "recomendacao": recomendacao}
+            "alarmes_observados": observados, "recomendacao": recomendacao,
+            "sensibilidades": sensibilidades}
+
+
+def _explicacao_simples(valor):
+    """Traduz o contexto do alarme para uma ação compreensível."""
+    return {"falha": "falha do contador", "feriado": "era feriado",
+            "pico real": "pico de consumo", "ausência": "possível ausência",
+            "não identificável": "sem explicação clara"}.get(valor, valor)
 
 
 def _marcar_selecao(grelha):

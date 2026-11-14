@@ -85,6 +85,7 @@ def test_dados_p1_e_p2_cumprem_contratos_com_dados_sinteticos():
     assert set(p1) == {"missing_por_dia", "lacunas", "kpis"}
     assert {"perfil_diario", "perfil_semanal", "pca", "variancia_explicada",
             "resumo_fim_semana"}.issubset(p2)
+    assert {"conclusao", "diferenca_pct"}.issubset(p2["resumo_fim_semana"])
     assert len(p2["perfil_diario"]) == 24 and len(p2["pca"]) == 7
     assert {"data", "variavel", "pct"}.issubset(p1["missing_por_dia"][0])
 
@@ -109,6 +110,7 @@ def test_dados_p4_serializa_serie_adwin_e_grelha_sintetica():
     assert {r["sinal"] for r in dados["serie"]} == {"A", "B", "C"}
     assert len(dados["grelha_alarmes"]) == len(dados["n_alarmes"]) == 1
     assert dados["grelha_alarmes"][0]["selecionado"] is True
+    assert "sensibilidades" in dados and all("frase" in r and "alarmes" in r for r in dados["sensibilidades"])
 
 
 def test_dados_p3_produz_previsoes_oos_metricas_e_variaveis():
