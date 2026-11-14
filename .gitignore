@@ -10,6 +10,9 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 .DS_Store
+.playwright-cli/
+.taste-skill/
+dashboard-*.png
 
 dashboard/dist/
 /dist/
