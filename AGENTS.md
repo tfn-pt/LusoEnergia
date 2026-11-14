@@ -37,6 +37,8 @@ Neste ambiente, `make` não está disponível no PowerShell: usar WSL, Git Bash 
 
 ## Fronteiras
 
+**Dashboard:** antes de qualquer alteração em `dashboard/`, ler `DESIGN.md`, aplicar `$taste-skill` e `$web-design-guidelines`, e fazer validação visual obrigatória com `playwright-cli` em 1440, 1024, 768 e 390 px. Registar a auditoria e os resultados no `PROJECT.md`.
+
 **Sempre:** ler `configs/config.yaml` antes de código que use janela/seed/limiares; testar na mesma alteração da função; executar `make lint-paths` e `make test`; actualizar `PROJECT.md` e `docs/ai_log.md`.
 
 **Perguntar primeiro:** alterar H1–H3, limiares, `ewma_alpha`, `janela_dias` ou qualquer valor da configuração; adicionar dependências ou alterar versões fixadas; mudar o contrato JSON do dashboard; trabalho fora do plano.

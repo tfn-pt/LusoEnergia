@@ -27,23 +27,20 @@ export default function App() {
     <Pagina4 key="p4" data={dados.p4_fluxo} ausencias={dados.ausencias} />,
   ] : null;
 
-  return <main className="shell">
+  return <main id="inicio" className="shell">
+    <a className="skip-link" href="#conteudo">Saltar para o conteúdo</a>
     <header className="topbar">
-      <a className="brand" href="#inicio"><span className="brand-mark">L</span><span>LusoEnergia<small>consumo doméstico · leitura de dados</small></span></a>
-      <div className="window-tag"><span className="live-dot" /> Janela observada <b>2007 — 2008</b></div>
+      <a className="brand" href="#inicio"><span className="brand-mark" aria-hidden="true">L</span><span translate="no">LusoEnergia<small>consumo doméstico · leitura de dados</small></span></a>
+      <div className="window-tag"><span className="live-dot" aria-hidden="true" /> Janela observada <b>2007 — 2008</b></div>
     </header>
     <section className="intro">
-      <div><p className="eyebrow">CASA · FRANÇA · SÉRIE TEMPORAL</p><h1>O consumo, <em>em contexto.</em></h1>
-        <p className="lede">Uma leitura exploratória das medições de energia de uma habitação.</p></div>
+      <div><p className="eyebrow">CASA · FRANÇA · SÉRIE TEMPORAL</p><h1>O consumo, <em>em contexto.</em></h1><p className="lede">Uma leitura exploratória das medições de energia de uma habitação.</p></div>
       <div className="intro-index"><span>ANÁLISE</span><strong>01—04</strong><span>QUALIDADE ATÉ FLUXO</span></div>
     </section>
-    <nav className="tabs" aria-label="Páginas da análise">{paginas.map((nome, i) =>
-      <button key={nome} className={pagina === i ? 'tab active' : 'tab'} onClick={() => setPagina(i)}>
-        <span className="tab-num">0{i + 1}</span>{nome}<span className="tab-arrow">↗</span>
-      </button>)}</nav>
-    {erro && <div className="notice error">{erro}. Confirma que os artefactos foram gerados.</div>}
-    {!dados && !erro && <div className="notice">A carregar artefactos…</div>}
-    {paginasUI && <section className="page-shell">{paginasUI[pagina]}</section>}
+    <nav className="tabs" aria-label="Páginas da análise">{paginas.map((nome, i) => <button key={nome} aria-current={pagina === i ? 'page' : undefined} className={pagina === i ? 'tab active' : 'tab'} onClick={() => setPagina(i)}><span className="tab-num">0{i + 1}</span>{nome}<span className="tab-arrow" aria-hidden="true">↗</span></button>)}</nav>
+    {erro && <div className="notice error" role="alert">{erro}. Confirma que os artefactos foram gerados.</div>}
+    {!dados && !erro && <div className="notice" role="status" aria-live="polite">A carregar artefactos…</div>}
+    {paginasUI && <section id="conteudo" className="page-shell" aria-live="polite">{paginasUI[pagina]}</section>}
     <footer className="footer"><span>LUSOENERGIA <b>·</b> PROJETO EXPLORATÓRIO</span><span>Uma habitação · valores estimados a partir das leituras disponíveis</span></footer>
   </main>;
 }

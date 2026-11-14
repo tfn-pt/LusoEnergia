@@ -260,3 +260,13 @@ Python 3.11.9 no venv `.venv`; freeze integral registado em `requirements.txt` (
 | E · Clone limpo | Clone novo da branch `feat/w5-entrega`: `py -3.11 -m venv .venv`, instalação de `requirements.txt` e `pip install -e .` concluídas; `ensure_raw` descarregou o raw e confirmou SHA-256; `scripts/verify_python.sh`: 106 passed, 1 warning, lint limpo e NB01–NB06 executados; `scripts/verify_dashboard.sh`: `npm ci`, build e contrato dos cinco JSON passaram. | ✅ |
 
 Gates locais e clone limpo concluíram com 106 passed, 1 warning, lint limpo e NB01–NB06 executados; dashboard passou build e contrato em ambos. `RUN_FINAL` continua `false`; H1–H3 não congeladas. `make` não está disponível no PowerShell; foram usados os comandos/scripts equivalentes.
+
+## Auditoria visual do dashboard — 2026-11-14
+
+| Verificação | Prova | Estado |
+|---|---|---|
+| Direção visual e acessibilidade | `DESIGN.md` criado; `AGENTS.md` obriga a leitura do design, `$taste-skill`, `$web-design-guidelines` e validação visual antes de alterações em `dashboard/`. | ✅ |
+| Auditoria Web Interface Guidelines | Skip link, `aria-current`, `aria-live`, labels nativos, foco visível, `prefers-reduced-motion`, `translate="no"` na marca, `Intl` para números e sem `transition: all`. | ✅ |
+| Visual responsivo | `playwright-cli`: screenshots em 1440×900, 1024×768, 768×900 e 390×844; no telemóvel `scrollWidth=390` e `innerWidth=390`, sem overflow horizontal. | ✅ |
+| Build e contratos | `dashboard/npm run build` e `dashboard/npm run test:contract` verdes; cinco JSON abaixo de 2 MB. | ✅ |
+| Observações | Bundle Plotly acima de 500 kB após minificação; aviso de performance não bloqueia build nem contrato. | 🟡 |
