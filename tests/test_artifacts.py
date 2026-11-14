@@ -83,7 +83,8 @@ def test_dados_p1_e_p2_cumprem_contratos_com_dados_sinteticos():
     p1 = _dados_p1(df, dias, cfg)
     p2 = _dados_p2(df, cfg)
     assert set(p1) == {"missing_por_dia", "lacunas", "kpis"}
-    assert set(p2) == {"perfil_diario", "perfil_semanal", "pca", "variancia_explicada"}
+    assert {"perfil_diario", "perfil_semanal", "pca", "variancia_explicada",
+            "resumo_fim_semana"}.issubset(p2)
     assert len(p2["perfil_diario"]) == 24 and len(p2["pca"]) == 7
     assert {"data", "variavel", "pct"}.issubset(p1["missing_por_dia"][0])
 

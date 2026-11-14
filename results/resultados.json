@@ -19340,6 +19340,7 @@
         "consumo_medio_diario": 26.2162087622549,
         "missing_pct": 0.5000761730652041,
         "dias_sem_leituras": 1,
+        "dia_sem_leituras": "2007-04-29",
         "maior_lacuna_min": 3723
       }
     },
@@ -22801,7 +22802,12 @@
       "variancia_explicada": [
         0.22390319048341667,
         0.15393318191455163
-      ]
+      ],
+      "resumo_fim_semana": {
+        "fim_de_semana_kwh": 30.195670995670994,
+        "dia_util_kwh": 24.645039388347236,
+        "diferenca_pct": 22.522307714177277
+      }
     },
     "p3_previsao": {
       "mae_por_dobra": [
@@ -37486,6 +37492,26 @@
           "mae": 4.602423655913979,
           "rmse": 6.036232052932183,
           "mase": 1.3209223379246553
+        }
+      ],
+      "comparacao_referencia": [
+        {
+          "modelo": "ridge_filter",
+          "melhor_em_periodos": 4,
+          "n_periodos": 5,
+          "melhor": true
+        },
+        {
+          "modelo": "ridge_lasso",
+          "melhor_em_periodos": 4,
+          "n_periodos": 5,
+          "melhor": true
+        },
+        {
+          "modelo": "ridge_rfe",
+          "melhor_em_periodos": 4,
+          "n_periodos": 5,
+          "melhor": true
         }
       ]
     },
@@ -68023,7 +68049,45 @@
           "n": 2,
           "selecionado": false
         }
-      ]
+      ],
+      "alarmes_observados": [
+        {
+          "data": "2007-05-01T00:00:00",
+          "distancia_esperado": 12.154330931277354,
+          "limiar": 1.25,
+          "classificacao": "falso",
+          "explicacao": "falha"
+        },
+        {
+          "data": "2007-10-28T00:00:00",
+          "distancia_esperado": 8.543730188631324,
+          "limiar": 1.25,
+          "classificacao": "falso",
+          "explicacao": "feriado"
+        },
+        {
+          "data": "2007-08-18T00:00:00",
+          "distancia_esperado": 7.693996969539216,
+          "limiar": 1.25,
+          "classificacao": "falso",
+          "explicacao": "feriado"
+        },
+        {
+          "data": "2007-09-25T00:00:00",
+          "distancia_esperado": 7.224246114603542,
+          "limiar": 1.25,
+          "classificacao": "real",
+          "explicacao": "pico real"
+        },
+        {
+          "data": "2007-03-04T00:00:00",
+          "distancia_esperado": 5.1418260925375,
+          "limiar": 1.25,
+          "classificacao": "falso",
+          "explicacao": "feriado"
+        }
+      ],
+      "recomendacao": "Recomendamos janela 7 dias e limiar 1.25: cerca de 6.17 falsos alarmes por m\u00eas e 84.3% das inje\u00e7\u00f5es encontradas, com ressalva do vi\u00e9s de sele\u00e7\u00e3o."
     },
     "ausencias": {
       "episodios": [

@@ -282,3 +282,10 @@ Gates locais e clone limpo concluíram com 106 passed, 1 warning, lint limpo e N
 | Validação visual | `playwright-cli` em 1440×900, 1024×768, 768×900 e 390×844; `scrollWidth=390`, `innerWidth=390`, zero erros de consola após favicon inline. | ✅ |
 | Build | `dashboard/npm run build` verde; `dashboard/npm run test:contract` → cinco contratos válidos e abaixo de 2 MB. | ✅ |
 | Taste gate | O gate terminou com 48 achados, sobretudo regras de landing page/editoriais (fotografia, shader, CTA final e altura de ecrã) que não se aplicam a um dashboard científico; ficam como ressalva. O achado estrutural `.wrap` foi corrigido. | 🟡 |
+## Simplificação e reavaliação do dashboard — 2026-11-14
+
+| Bloco | Prova | Estado |
+|---|---|---|
+| Artefactos aditivos | `.venv\Scripts\python.exe -m lusoenergia.artifacts`; P1 data sem leituras, P2 resumo semanal, P3 comparação com referência, P4 cinco alarmes e recomendação; JSON abaixo de 2 MB. | ✅ |
+| Gates | `bash scripts/lint_paths.sh`; `.venv\Scripts\python.exe -m pytest -q` → 106 passed; `bash scripts/verify_python.sh` → lint, testes e NB01–NB06 verdes; `bash scripts/verify_dashboard.sh` → npm ci, build e contrato verdes. | ✅ |
+| Validação visual e tarefas b/c/g/h | `playwright-cli` em 1440, 1024, 768 e 390 px; capturas `docs/capturas/reavaliacao-*`; tarefas b, c, g e h passaram sem dúvida principal. | ✅ |

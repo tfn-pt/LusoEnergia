@@ -35,10 +35,19 @@ def validar_artefacto(nome: str, artefacto: dict) -> None:
         raise ValueError("Campos de registos devem ser listas.")
     if nome == "p1_qualidade":
         _validar_kpis(dados["kpis"])
+        dia = dados["kpis"].get("dia_sem_leituras")
+        if dia is not None and not isinstance(dia, str):
+            raise ValueError("dia_sem_leituras tem de ser texto ou nulo.")
+    if nome == "p2_perfis" and "resumo_fim_semana" in dados:
+        if not {"fim_de_semana_kwh", "dia_util_kwh", "diferenca_pct"}.issubset(dados["resumo_fim_semana"]):
+            raise ValueError("resumo_fim_semana incompleto.")
     if nome == "p3_previsao":
         _validar_previsoes(dados)
     if nome == "p4_fluxo":
         _validar_contagens(dados["n_alarmes"])
+        for linha in dados.get("alarmes_observados", []):
+            if not {"data", "distancia_esperado", "limiar", "classificacao", "explicacao"}.issubset(linha):
+                raise ValueError("alarmes_observados incompleto.")
 
 
 def _validar_kpis(kpis):
@@ -58,6 +67,9 @@ def _validar_previsoes(dados):
     for linha in dados["erro_por_periodo"]:
         if not {"periodo", "modelo", "mae", "rmse", "mase"}.issubset(linha):
             raise ValueError("erro_por_periodo incompleto.")
+    for linha in dados.get("comparacao_referencia", []):
+        if not {"modelo", "melhor_em_periodos", "n_periodos", "melhor"}.issubset(linha):
+            raise ValueError("comparacao_referencia incompleta.")
 
 
 def _validar_contagens(linhas):
@@ -121,10 +133,12 @@ def _dados_p1(df, diario, cfg):
                                          value_name="pct")
     gaps = classificar_lacunas(gap_runs(df["Global_active_power"]), cfg)
     gaps = gaps.rename(columns={"duracao_min": "min"})
-    sem_leituras = df["Global_active_power"].resample("D").count().eq(0).sum()
+    contagens = df["Global_active_power"].resample("D").count()
+    dias_sem_leituras = contagens.index[contagens.eq(0)]
     kpis = {"consumo_medio_diario": diario.kwh.mean(),
             "missing_pct": df.isna().to_numpy().mean() * 100,
-            "dias_sem_leituras": int(sem_leituras),
+            "dias_sem_leituras": int(len(dias_sem_leituras)),
+            "dia_sem_leituras": dias_sem_leituras[0].date().isoformat() if len(dias_sem_leituras) else None,
             "maior_lacuna_min": int(gaps["min"].max()) if not gaps.empty else 0}
     return {"missing_por_dia": missing.to_dict("records"),
             "lacunas": gaps[["inicio", "fim", "min", "escalao"]].to_dict("records"),
@@ -141,10 +155,18 @@ def _dados_p2(df, cfg):
     scores["grupo"] = np.where(scores.data.dt.dayofweek >= 5, "fim_de_semana", "dia_util")
     min_cov = cfg["qualidade"]["cobertura_diaria_min"]
     falha = cfg["qualidade"]["falha_medicao_min"]
-    return {"perfil_diario": perfil_diario(df, min_cov, falha).reset_index().to_dict("records"),
-            "perfil_semanal": perfil_semanal(df, min_cov, falha).reset_index().to_dict("records"),
+    diario = perfil_diario(df, min_cov, falha).reset_index()
+    semanal = perfil_semanal(df, min_cov, falha).reset_index()
+    fim = semanal[semanal.dia_semana.isin([5, 6])].kwh.mean()
+    util = semanal[~semanal.dia_semana.isin([5, 6])].kwh.mean()
+    diferenca = (fim - util) / util * 100 if util else None
+    return {"perfil_diario": diario.to_dict("records"),
+            "perfil_semanal": semanal.to_dict("records"),
             "pca": scores.to_dict("records"),
-            "variancia_explicada": modelo["variancia_explicada"]}
+            "variancia_explicada": modelo["variancia_explicada"],
+            "resumo_fim_semana": {"fim_de_semana_kwh": fim,
+                                   "dia_util_kwh": util,
+                                   "diferenca_pct": diferenca}}
 
 
 def _dados_p3(diario, cfg):
@@ -164,7 +186,21 @@ def _dados_p3(diario, cfg):
             "variaveis": _variaveis_estaveis(selecoes),
             "delta_mae_submedicoes": delta.to_dict("records"),
             "previsto_vs_real": previsoes.to_dict("records"),
-            "erro_por_periodo": _erro_por_periodo(pred)}
+            "erro_por_periodo": _erro_por_periodo(pred),
+            "comparacao_referencia": _comparacao_referencia(metricas)}
+
+
+def _comparacao_referencia(metricas):
+    """Compara cada modelo com a referência lag-7 por período de teste."""
+    base = metricas[metricas.modelo == "baseline_lag"].groupby("dobra").mae.mean()
+    linhas = []
+    for modelo, grupo in metricas[metricas.modelo != "baseline_lag"].groupby("modelo"):
+        por_dobra = grupo.groupby("dobra").mae.mean()
+        comuns = por_dobra.index.intersection(base.index)
+        melhores = int((por_dobra.loc[comuns] < base.loc[comuns]).sum())
+        linhas.append({"modelo": modelo, "melhor_em_periodos": melhores,
+                       "n_periodos": int(len(comuns)), "melhor": melhores >= 4})
+    return linhas
 
 
 def _variaveis_estaveis(selecoes):
@@ -223,8 +259,23 @@ def _dados_p4(df, diario, cfg, grelha):
     contagens = [{"janela": r["janela"], "limiar": r["limiar"],
                   "ewma_alpha": r["ewma_alpha"], "n": r["n_alarmes"],
                   "selecionado": r["selecionado"]} for r in grelha]
+    selecionada = next(r for r in grelha if r.get("selecionado"))
+    from lusoenergia.features import carregar_calendario
+    from lusoenergia.drift import classificar_alarmes_zscore
+    feriados, ferias = carregar_calendario(cfg)
+    alarmes = classificar_alarmes_zscore(diario, cfg, feriados, ferias,
+                                         float(selecionada["limiar"]), n=5)
+    observados = [{"data": r.data, "distancia_esperado": abs(r.z),
+                   "limiar": selecionada["limiar"],
+                   "classificacao": r.classificacao,
+                   "explicacao": r.explicacao} for r in alarmes.itertuples()]
+    recomendacao = (f"Recomendamos janela {selecionada['janela']} dias e limiar "
+                    f"{selecionada['limiar']:.2f}: cerca de {selecionada['fa']:.2f} "
+                    f"falsos alarmes por mês e {selecionada['recall'] * 100:.1f}% "
+                    "das injeções encontradas, com ressalva do viés de seleção.")
     return {"serie": serie.to_dict("records"), "adwin": adwin.to_dict("records"),
-            "grelha_alarmes": grelha, "n_alarmes": contagens}
+            "grelha_alarmes": grelha, "n_alarmes": contagens,
+            "alarmes_observados": observados, "recomendacao": recomendacao}
 
 
 def _marcar_selecao(grelha):
