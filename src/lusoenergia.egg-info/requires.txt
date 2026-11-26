@@ -1,0 +1,15 @@
+pandas<3.0.0,>=2.2.0
+pyarrow
+numpy
+scikit-learn
+river
+holidays
+scipy
+matplotlib
+plotly
+jupyter
+nbconvert
+pytest
+pyyaml
+fastapi
+uvicorn

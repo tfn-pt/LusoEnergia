@@ -1,0 +1,20 @@
+Metadata-Version: 2.4
+Name: lusoenergia
+Version: 0.1.0
+Summary: Projeto de Análise de Dados LusoEnergia
+Author: EC & TN
+Requires-Dist: pandas<3.0.0,>=2.2.0
+Requires-Dist: pyarrow
+Requires-Dist: numpy
+Requires-Dist: scikit-learn
+Requires-Dist: river
+Requires-Dist: holidays
+Requires-Dist: scipy
+Requires-Dist: matplotlib
+Requires-Dist: plotly
+Requires-Dist: jupyter
+Requires-Dist: nbconvert
+Requires-Dist: pytest
+Requires-Dist: pyyaml
+Requires-Dist: fastapi
+Requires-Dist: uvicorn
