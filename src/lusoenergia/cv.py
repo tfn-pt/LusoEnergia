@@ -122,3 +122,43 @@ def delta_mae_submedicoes(X: pd.DataFrame, y: pd.Series, cfg: dict,
         linhas.append({"dobra": dobra, "mae_com": maes[0], "mae_sem": maes[1],
                        "delta_mae": maes[1] - maes[0]})
     return pd.DataFrame(linhas)
+
+
+_NOMES_VARIAVEIS = {
+    "lag1": "Consumo de ontem",
+    "lag2": "Consumo de há 2 dias",
+    "lag7": "Consumo há 7 dias",
+    "media7": "Média dos últimos 7 dias",
+    "desvio7": "Variabilidade (7 dias)",
+    "dia_semana": "Dia da semana",
+    "fim_semana": "Fim de semana",
+    "feriado_fr": "Feriado nacional",
+    "ferias_zonaC": "Férias escolares",
+    "mes_sin": "Época do ano (seno)",
+    "mes_cos": "Época do ano (cosseno)",
+    "cozinha_lag1": "Cozinha de ontem (Submedição 1)",
+    "lavandaria_lag1": "Lavandaria de ontem (Submedição 2)",
+    "aquecimento_lag1": "Aquecimento/água de ontem (Submedição 3)",
+    "noite_lag1": "Consumo noturno de ontem",
+    "tensao_media_lag1": "Tensão média de ontem",
+}
+
+
+def top_variaveis(X: pd.DataFrame, y: pd.Series, cfg: dict, n: int = 5) -> list[dict]:
+    """Calcula as n variáveis com maior efeito médio estandardizado nas dobras."""
+    validas = X.notna().all(axis=1) & y.notna()
+    Xv, yv = X.loc[validas], y.loc[validas]
+    cv = TimeSeriesSplit(n_splits=cfg["previsao"]["n_splits"], gap=cfg["previsao"]["gap"])
+    coefs = np.zeros(X.shape[1], dtype=float)
+    dobras = 0
+    for treino, _ in cv.split(Xv):
+        modelo = make_pipeline("filter", X.shape[1], cfg["previsao"]["n_splits"])
+        modelo.fit(Xv.iloc[treino], yv.iloc[treino])
+        coefs += modelo.named_steps["model"].coef_
+        dobras += 1
+    media = coefs / max(1, dobras)
+    ordem = np.argsort(np.abs(media))[::-1][:n]
+    return [{"variavel": str(X.columns[i]),
+             "nome": _NOMES_VARIAVEIS.get(X.columns[i], str(X.columns[i])),
+             "efeito": float(media[i]), "efeito_abs": float(abs(media[i])),
+             "direcao": "aumenta" if media[i] >= 0 else "reduz"} for i in ordem]

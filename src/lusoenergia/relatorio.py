@@ -60,3 +60,28 @@ def tabela_relatorio(resultado: dict) -> list[dict]:
          "nao_permite_concluir": "Sem RUN_FINAL e sem etiquetas reais, não permite concluir desempenho final nem fiabilidade em ausências reais.",
          "recomendacao": "Manter RUN_FINAL false; só atualizar esta secção após autorização e congelamento humano das hipóteses."},
     ]
+
+
+def tabela_relatorio_simples(resultado: dict) -> list[dict]:
+    """Traduz os resultados do ledger para linguagem simples e defensável."""
+    dados = resultado["dados"]
+    p1, p2, p3, p4 = (dados[n] for n in ("p1_qualidade", "p2_perfis", "p3_previsao", "p4_fluxo"))
+    kpi, escolhido = p1["kpis"], _selecionada(p4)
+    ffill_max = resultado["contexto"]["qualidade"]["ffill_max_min"]
+    _, mae, _, mae_base = _resumo_previsao(p3)
+    ganho = (mae_base - mae) / mae_base * 100 if mae_base else 0.0
+    var_total = (p2["variancia_explicada"][0] + p2["variancia_explicada"][1]) * 100
+    return [
+        {"etapa": "1. Qualidade dos dados", "o_que_encontramos": f"Só faltam {_fmt(kpi['missing_pct'], 2)}% das leituras (maior falha: {kpi['maior_lacuna_min']} min).",
+         "como_foi_feito": f"Separámos falhas longas das médias e só preenchermos falhas curtas até {ffill_max} min.",
+         "limite": "Não sabemos a causa das falhas sem inspeção técnica no local."},
+        {"etapa": "2. Rotinas e padrões", "o_que_encontramos": f"2 eixos resumem {_fmt(var_total, 1)}% das diferenças entre dias; os fins de semana e dias úteis têm ritmos próprios.",
+         "como_foi_feito": "Agrupámos o consumo por hora e dia da semana, excluindo dias incompletos.",
+         "limite": "18 meses mostram diferenças entre verão e inverno, mas não chegam para garantir um ciclo anual fixo."},
+        {"etapa": "3. Previsão para amanhã", "o_que_encontramos": f"O modelo erra em média ±{_fmt(mae, 1)} kWh/dia, {_fmt(ganho, 1)}% melhor do que repetir a semana passada (±{_fmt(mae_base, 1)} kWh).",
+         "como_foi_feito": "Testámos 16 pistas (só do passado e calendário) em 5 janelas cronológicas; 3 pistas dominam o efeito.",
+         "limite": "Válido para esta habitação; não permite generalizar automaticamente para outras casas."},
+        {"etapa": "4. Alarmes e ausências", "o_que_encontramos": f"Detetámos {_fmt(escolhido['recall']*100, 0)}% das anomalias de teste, com ~{_fmt(escolhido['fa'], 1)} falsos alarmes/mês.",
+         "como_foi_feito": f"Testámos {len(p4['grelha_alarmes'])} combinações em 70 anomalias injetadas e escolhemos o menor erro.",
+         "limite": "Estimado com ausências sintéticas; faltam etiquetas reais de ausência (RUN_FINAL ainda desligado)."},
+    ]

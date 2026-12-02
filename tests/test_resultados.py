@@ -54,3 +54,18 @@ def test_tabela_relatorio_usa_ledger_e_marca_avaliacao_final_pendente():
     assert "6,17 falsos alarmes" in linhas[3]["recomendacao"]
     assert "avaliação final pendente de RUN_FINAL" in linhas[4]["mostram"]
     assert "H1" not in str(linhas[4])
+
+
+def test_tabela_relatorio_simples_traduz_quatro_etapas():
+    """Gera tabela acessível para apresentação com os mesmos números do ledger."""
+    from lusoenergia.relatorio import tabela_relatorio_simples
+    escolhida = {"janela": 7, "limiar": 1.25, "ewma_alpha": 0.5, "fa": 6.17, "recall": 0.84, "selecionado": True}
+    resultado = {"contexto": {"qualidade": {"ffill_max_min": 5}}, "dados": {
+        "p1_qualidade": {"kpis": {"missing_pct": 0.5, "maior_lacuna_min": 360}},
+        "p2_perfis": {"variancia_explicada": [0.224, 0.154]},
+        "p3_previsao": {"mae_por_dobra": [
+            {"modelo": "ridge_filter", "mae": 6.0}, {"modelo": "baseline_lag", "mae": 6.6}]},
+        "p4_fluxo": {"grelha_alarmes": [escolhida]}}}
+    simples = tabela_relatorio_simples(resultado)
+    assert len(simples) == 4
+    assert all({"etapa", "o_que_encontramos", "como_foi_feito", "limite"}.issubset(r) for r in simples)

@@ -12,7 +12,7 @@ export default function Pagina1({ data }) {
   const variaveis = [...new Set(data.missing_por_dia.map((r) => r.variavel))];
   const porDia = new Map(pontos.map((r) => [r.data.slice(0, 10), r.pct]));
   const meses = [...new Set(pontos.map((r) => r.data.slice(0, 7)))];
-  const cor = (pct) => pct == null || pct === 0 ? '#e5eee8' : pct >= 100 ? '#bd4d34' : '#f1b454';
+  const cor = (pct) => pct == null || pct === 0 ? 'var(--sage)' : pct >= 100 ? '#dc2626' : '#d97706';
   return <>
     <div className="page-heading"><div><p className="eyebrow">ETAPA 1 · DADOS E QUALIDADE</p><h2>Podemos confiar no registo?</h2></div><p className="page-note">Para o gestor: confirmar a qualidade antes de planear compras de energia.</p></div>
     <div className="kpi-grid"><article className="kpi"><span>CONSUMO MÉDIO DIÁRIO</span><strong>{fmt(data.kpis.consumo_medio_diario)} <small>kWh/dia</small></strong><i>média nos dias com leituras válidas</i></article><article className="kpi"><span>LEITURAS QUE FALTAM</span><strong>{fmt(data.kpis.missing_pct, 1)}<small>%</small></strong><i>da janela observada</i></article><article className="kpi kpi-alert"><span>DIA SEM LEITURAS</span><strong>{pt(data.kpis.dia_sem_leituras)}</strong>{data.kpis.dia_sem_leituras ? <a href={`#lacuna-${data.kpis.dia_sem_leituras}`}>Ver na tabela</a> : <i>não foi encontrado um dia vazio</i>}</article></div>

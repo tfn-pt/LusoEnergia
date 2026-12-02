@@ -9,7 +9,8 @@ from lusoenergia.plots import figura_meses, figura_serie_lacunas
 from lusoenergia.plots import figura_pca, figura_tsne
 from lusoenergia.plots import figura_replay
 from lusoenergia.plots import figura_sinais_fluxo
-from lusoenergia.plots import figura_sintese_resultados
+from lusoenergia.plots import (figura_sintese_resultados, figura_top_variaveis,
+                                figura_missing_mensal, figura_consumo_mensal)
 
 
 def test_finalize_fig_grava_com_titulo_e_fonte(tmp_path):
@@ -94,3 +95,21 @@ def test_figura_sintese_usa_somente_dados_do_resultado_json(tmp_path):
         "p4_fluxo": {"grelha_alarmes": [{"selecionado": True, "fa": 2.0, "recall": 0.9}]}}}
     caminho = figura_sintese_resultados(resultado, tmp_path / "sintese.png")
     assert caminho.exists() and caminho.stat().st_size > 0
+
+
+def test_figura_top_variaveis_grava_barras(tmp_path):
+    """Grava gráfico horizontal das três variáveis com maior efeito."""
+    top = [{"nome": "Consumo de ontem", "efeito_abs": 2.4, "direcao": "aumenta"},
+           {"nome": "Média 7 dias", "efeito_abs": 1.2, "direcao": "aumenta"},
+           {"nome": "Feriado nacional", "efeito_abs": 0.6, "direcao": "reduz"}]
+    caminho = figura_top_variaveis(top, tmp_path / "top3.png")
+    assert caminho.exists() and caminho.stat().st_size > 0
+
+
+def test_figura_missing_e_consumo_mensal_gravam(tmp_path):
+    """Grava gráficos mensais limpos de missing e consumo com mediana."""
+    idx = pd.date_range("2007-02-01", periods=60 * 1440, freq="min")
+    df = pd.DataFrame({"Global_active_power": [0.5] * len(idx)}, index=idx)
+    diario = pd.DataFrame({"kwh": [10.0] * 60}, index=pd.date_range("2007-02-01", periods=60, freq="D"))
+    assert figura_missing_mensal(df, tmp_path / "m_miss.png").exists()
+    assert figura_consumo_mensal(diario, tmp_path / "m_cons.png").exists()

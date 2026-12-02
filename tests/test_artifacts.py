@@ -14,6 +14,7 @@ from lusoenergia.artifacts import (validar_artefacto, _jsonavel, _hash_config,
     ("p3_previsao", {"mae_por_dobra": [], "variaveis": [],
         "delta_mae_submedicoes": [], "previsto_vs_real": [], "erro_por_periodo": []}),
     ("p4_fluxo", {"serie": [], "adwin": [], "grelha_alarmes": [], "n_alarmes": []}),
+    ("p5_stream", {"horas": [], "dias": [], "eventos": [], "marcadores": []}),
     ("ausencias", {"episodios": [], "recall_por_fracao": []}),
 ])
 def test_validar_artefacto_aceita_contrato_minimo(nome, dados):
@@ -134,7 +135,31 @@ def test_dados_p3_produz_previsoes_oos_metricas_e_variaveis():
     assert {"ridge_filter", "ridge_rfe", "ridge_lasso", "baseline_lag"} == {
         r["modelo"] for r in dados["previsto_vs_real"]}
     assert {"nome", "freq_dobras", "metodos"}.issubset(dados["variaveis"][0])
+    assert len(dados["top_variaveis"]) == 5
     assert {"periodo", "modelo", "mae", "rmse", "mase"}.issubset(dados["erro_por_periodo"][0])
+
+
+def test_dados_p5_stream_gera_serie_horaria_e_eventos(tmp_path):
+    """Gera séries diária/horária causais, atalhos e blocos mensais ao minuto."""
+    import numpy as np
+    import pandas as pd
+    from lusoenergia.agg import diario
+    from lusoenergia.config import carregar_config
+    from lusoenergia.artifacts import _dados_p5_stream, _escrever_stream_minutos
+    cfg = carregar_config()
+    idx = pd.date_range("2007-02-01", periods=10 * 1440, freq="min")
+    valores = np.full(len(idx), 0.6)
+    valores[:1440] = float("nan")
+    df = pd.DataFrame({"Global_active_power": valores}, index=idx)
+    dias = diario(df, 0.8, 360)
+    stream = _dados_p5_stream(df, dias, cfg)
+    assert len(stream["horas"]) == 10 * 24
+    assert len(stream["dias"]) == 10
+    assert {"t", "kwh", "esp", "cov", "rz", "aus"}.issubset(stream["horas"][0])
+    assert any(e["id"] == "falha" for e in stream["eventos"])
+    assert any(e["id"] == "normal" for e in stream["eventos"])
+    blocos = _escrever_stream_minutos(df, tmp_path)
+    assert len(blocos) == 1 and blocos[0].stat().st_size < 2_000_000
 
 
 def test_dados_ausencias_nao_inventa_recall_final():

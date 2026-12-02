@@ -4,7 +4,8 @@ import pandas as pd
 from sklearn.pipeline import Pipeline
 from sklearn.model_selection import TimeSeriesSplit
 from lusoenergia.cv import (make_pipeline, avaliar_tss, selecoes_tss,
-                            estabilidade, delta_mae_submedicoes, prever_tss)
+                            estabilidade, delta_mae_submedicoes, prever_tss,
+                            top_variaveis)
 
 
 def test_make_pipeline_ajusta_transformacoes_e_modelo():
@@ -98,3 +99,18 @@ def test_prever_tss_devolve_previsoes_fora_da_amostra():
     assert len(previsoes) == 50
     assert {"data", "real", "previsto", "baseline"}.issubset(previsoes.columns)
     assert previsoes["data"].min() > idx[0]
+
+
+def test_top_variaveis_devolve_tres_mais_influentes():
+    """Ordena variáveis por efeito absoluto estandardizado sem fuga."""
+    rng = np.random.default_rng([107742, 35])
+    idx = pd.date_range("2007-02-01", periods=60, freq="D")
+    X = pd.DataFrame(rng.normal(size=(60, 5)), index=idx,
+                     columns=["lag1", "lag2", "lag7", "media7", "desvio7"])
+    y = 4.0 * X["lag1"] - 2.5 * X["lag7"] + 0.1 * X["lag2"] + rng.normal(scale=0.05, size=60)
+    cfg = {"previsao": {"n_splits": 5, "gap": 0}}
+    top = top_variaveis(X, y, cfg, n=3)
+    assert len(top) == 3
+    assert top[0]["variavel"] == "lag1"
+    assert top[1]["variavel"] == "lag7"
+    assert top[0]["direcao"] == "aumenta" and top[1]["direcao"] == "reduz"

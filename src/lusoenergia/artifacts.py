@@ -14,6 +14,7 @@ CONTRATOS = {
     "p3_previsao": {"mae_por_dobra", "variaveis", "delta_mae_submedicoes",
                     "previsto_vs_real", "erro_por_periodo"},
     "p4_fluxo": {"serie", "adwin", "grelha_alarmes", "n_alarmes"},
+    "p5_stream": {"horas", "dias", "eventos", "marcadores"},
     "ausencias": {"episodios", "recall_por_fracao"},
 }
 
@@ -203,7 +204,7 @@ def _dados_p3(diario, cfg):
     """Produz métricas por dobra, previsões OOS e variáveis estáveis."""
     from lusoenergia.features import build_features, carregar_calendario
     from lusoenergia.cv import (avaliar_tss, prever_tss, selecoes_tss, estabilidade,
-                                delta_mae_submedicoes)
+                                delta_mae_submedicoes, top_variaveis)
     feriados, ferias = carregar_calendario(cfg)
     X, y = build_features(diario, feriados, ferias), diario.kwh
     metodos = ("filter", "rfe", "lasso")
@@ -214,6 +215,7 @@ def _dados_p3(diario, cfg):
     delta = delta_mae_submedicoes(X, y, cfg, "filter", X.shape[1])
     return {"mae_por_dobra": metricas.to_dict("records"),
             "variaveis": _variaveis_estaveis(selecoes),
+            "top_variaveis": top_variaveis(X, y, cfg, n=5),
             "delta_mae_submedicoes": delta.to_dict("records"),
             "previsto_vs_real": previsoes.to_dict("records"),
             "erro_por_periodo": _erro_por_periodo(pred),
@@ -401,8 +403,135 @@ def _ler_grelha(caminho):
     return grelha["grelha_alarmes"] if isinstance(grelha, dict) else grelha
 
 
+def _eventos_stream(diario, episodios, z_serie=None, limiar=1.25):
+    """Seleciona atalhos de data e hora para o simulador de streaming."""
+    eventos = []
+    sem_leitura = diario.index[diario["cobertura"] <= 0.05]
+    if len(sem_leitura):
+        eventos.append({"id": "falha", "label": "Dia sem energia / falha",
+                        "t": f"{sem_leitura[0].date().isoformat()}T09:00"})
+    if not episodios.empty:
+        ep = episodios.iloc[0]
+        eventos.append({"id": "ausencia", "label": "Início de ausência detetada",
+                        "t": f"{pd.Timestamp(ep['inicio']).date().isoformat()}T10:00"})
+    if z_serie is not None:
+        exc = z_serie[z_serie >= limiar].dropna()
+        if not exc.empty:
+            eventos.append({"id": "excesso", "label": "Alarme de excesso (pico)",
+                            "t": f"{exc.idxmax().date().isoformat()}T19:00"})
+        mn = z_serie[z_serie <= -limiar].dropna()
+        if not mn.empty:
+            eventos.append({"id": "minimo", "label": "Alarme de mínimo (queda)",
+                            "t": f"{mn.idxmin().date().isoformat()}T14:00"})
+    validos = diario["kwh"].dropna()
+    if not validos.empty:
+        mediana = (validos - validos.median()).abs().idxmin()
+        eventos.append({"id": "normal", "label": "Dia típico de rotina",
+                        "t": f"{mediana.date().isoformat()}T12:00"})
+    for eid, lbl, ts in (
+        ("fr_elec1", "Eleições Presidenciais (1.ª volta)", "2007-04-22T20:00"),
+        ("fr_elec2", "Eleições Presidenciais (2.ª volta)", "2007-05-06T20:00"),
+        ("fr_bast07", "Dia da Bastilha 2007 (Feriado)", "2007-07-14T21:00"),
+        ("fr_rugby1", "Abertura Mundial Rugby (França)", "2007-09-07T21:00"),
+        ("fr_rugby2", "Final Mundial Rugby (Paris)", "2007-10-20T21:00"),
+        ("fr_natal", "Dia de Natal 2007", "2007-12-25T19:00"),
+        ("fr_ano", "Passagem de Ano 2007/2008", "2007-12-31T22:00"),
+        ("fr_euro1", "Euro 2008: Roménia vs. França", "2008-06-09T18:00"),
+        ("fr_euro2", "Euro 2008: Países Baixos vs. França", "2008-06-13T20:00"),
+        ("fr_euro3", "Euro 2008: França vs. Itália", "2008-06-17T20:00"),
+        ("fr_bast08", "Dia da Bastilha 2008 (Feriado)", "2008-07-14T21:00"),
+    ):
+        if pd.Timestamp(ts[:10]) in diario.index:
+            eventos.append({"id": eid, "label": lbl, "t": ts, "grupo": "franca"})
+    return eventos
+
+
+def _compra_causal(kwh_dia, esp_dia, std_dia, cov_dia, aus_flag):
+    """Calcula recomendação causal de compra para amanhã e nível de confiança."""
+    if pd.isna(esp_dia):
+        return None, None, None, "Baixa", "Sem histórico anterior suficiente"
+    base = float(esp_dia)
+    margem = float(std_dia) if pd.notna(std_dia) and std_dia > 0 else base * 0.25
+    if cov_dia < 0.8:
+        return round(base, 1), round(max(0.0, base - margem), 1), round(base + margem, 1), "Baixa", "Falha de leitura hoje — usar média da semana"
+    if aus_flag == 1 and pd.notna(kwh_dia):
+        rec = round(max(float(kwh_dia), base * 0.5), 1)
+        return rec, round(max(0.0, rec - margem * 0.6), 1), round(rec + margem * 0.6, 1), "Baixa", "Possível ausência em curso — reduzir compra"
+    cv = margem / base if base > 0 else 1.0
+    if cv <= 0.20:
+        conf, mot = "Alta", "Consumo estável nos últimos 7 dias"
+    elif cv <= 0.35:
+        conf, mot = "Média", "Alguma variação recente no consumo"
+    else:
+        conf, mot = "Baixa", "Consumo muito irregular esta semana"
+    return round(base, 1), round(max(0.0, base - margem), 1), round(base + margem, 1), conf, mot
+
+
+def _dados_p5_stream(df, diario, cfg):
+    """Prepara séries diária e horária causais, z-score e compra de energia."""
+    from lusoenergia.agg import energia
+    from lusoenergia.ausencias import detetar_episodios
+    from lusoenergia.drift import zscore_janela
+    horas_df = energia(df, "h")
+    valid_h = horas_df["kwh"].where(horas_df["cobertura"] >= 0.8)
+    esp_h = valid_h.groupby([horas_df.index.hour, horas_df.index.dayofweek]).transform(
+        lambda s: s.shift(1).rolling(4, min_periods=1).mean()
+    )
+    acum_real = horas_df["kwh"].fillna(0).groupby(horas_df.index.date).cumsum()
+    acum_esp = esp_h.fillna(0).groupby(horas_df.index.date).cumsum()
+    ref_causal = diario["kwh"].shift(1).rolling(28, min_periods=3).median()
+    esp_dia = diario["kwh"].shift(1).rolling(7, min_periods=1).mean()
+    std_dia = diario["kwh"].shift(1).rolling(7, min_periods=2).std()
+    razao_dia = diario["kwh"].div(ref_causal)
+    z_dia = zscore_janela(diario["kwh"], cfg["stream"]["janela_dias"]).replace([float("inf"), float("-inf")], float("nan"))
+    episodios = detetar_episodios(diario, cfg)
+    dias_aus = {d for ep in episodios.itertuples(index=False) for d in pd.date_range(ep.inicio, ep.fim, freq="D").date}
+    dias_lista, compra_por_dia = [], {}
+    for (d, row), ed, sd, rz, zv in zip(diario.iterrows(), esp_dia, std_dia, razao_dia, z_dia):
+        aus = 1 if d.date() in dias_aus else 0
+        ck, cmin, cmax, conf, mot = _compra_causal(row["kwh"], ed, sd, row["cobertura"], aus)
+        compra_por_dia[d.date()] = (ck, cmin, cmax, conf, mot)
+        dias_lista.append({
+            "t": d.strftime("%Y-%m-%d"), "kwh": None if pd.isna(row["kwh"]) else round(float(row["kwh"]), 2),
+            "esp": None if pd.isna(ed) else round(float(ed), 2), "cov": round(float(row["cobertura"]), 2),
+            "rz": None if pd.isna(rz) else round(float(rz), 2), "z": None if pd.isna(zv) else round(float(zv), 2),
+            "aus": aus, "ck": ck, "cmin": cmin, "cmax": cmax, "conf": conf, "mot": mot,
+        })
+    horas = [{
+        "t": ts.strftime("%Y-%m-%dT%H:%M"), "kwh": None if pd.isna(row["kwh"]) else round(float(row["kwh"]), 3),
+        "esp": None if pd.isna(e) else round(float(e), 3), "cov": round(float(row["cobertura"]), 2),
+        "ar": round(float(ar), 2), "ae": round(float(ae), 2),
+        "rz": None if pd.isna(rz) else round(float(rz), 2), "z": None if pd.isna(zv) else round(float(zv), 2),
+        "aus": 1 if ts.date() in dias_aus else 0,
+    } for (ts, row), e, ar, ae, rz, zv in zip(horas_df.iterrows(), esp_h, acum_real, acum_esp, razao_dia.reindex(horas_df.index.normalize()), z_dia.reindex(horas_df.index.normalize()))]
+    marcadores = [{"idx_d": i, "tipo": "falha" if d["cov"] <= 0.05 else "ausencia"}
+                  for i, d in enumerate(dias_lista) if d["cov"] <= 0.05 or d["aus"] == 1]
+    return {"horas": horas, "dias": dias_lista, "eventos": _eventos_stream(diario, episodios, z_dia, 1.25), "marcadores": marcadores}
+
+
+def _escrever_stream_minutos(df, pasta):
+    """Grava blocos mensais ao minuto (< 2 MB) para streaming sob pedido."""
+    destino = Path(pasta) / "stream_min"
+    destino.mkdir(parents=True, exist_ok=True)
+    serie = df["Global_active_power"]
+    caminhos = []
+    for mes, grupo in serie.groupby(serie.index.to_period("M")):
+        inicio = mes.to_timestamp(how="start")
+        fim = mes.to_timestamp(how="end").floor("min")
+        idx = pd.date_range(inicio, fim, freq="min")
+        vals = [None if pd.isna(v) else round(float(v), 3) for v in grupo.reindex(idx)]
+        payload = {"versao": 1, "mes": str(mes), "inicio": inicio.strftime("%Y-%m-%dT%H:%M"), "kw": vals}
+        arq = destino / f"{mes}.json"
+        txt = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+        if len(txt.encode("utf-8")) >= 2_000_000:
+            raise ValueError(f"stream_min/{mes}.json excede 2 MB.")
+        arq.write_text(txt, encoding="utf-8")
+        caminhos.append(arq)
+    return caminhos
+
+
 def gerar_artefactos(cfg):
-    """Gera números únicos e cinco JSON reais para o dashboard."""
+    """Gera números únicos, seis JSON e blocos mensais ao minuto para o dashboard."""
     from lusoenergia.agg import diario
     from lusoenergia.config import raiz_do_repo
     from lusoenergia.io import carregar_dados
@@ -414,10 +543,13 @@ def gerar_artefactos(cfg):
     dados = {"p1_qualidade": _dados_p1(df, dias, cfg),
              "p2_perfis": _dados_p2(df, cfg), "p3_previsao": _dados_p3(dias, cfg),
              "p4_fluxo": _dados_p4(df, dias, cfg, grelha),
+             "p5_stream": _dados_p5_stream(df, dias, cfg),
              "ausencias": _dados_ausencias(dias, cfg)}
     dados = _jsonavel(dados)
     escrever_resultado(dados, cfg)
-    _escrever_artefactos(dados, raiz / "dashboard/public/artifacts", _hash_config(cfg))
+    pasta = raiz / "dashboard/public/artifacts"
+    _escrever_artefactos(dados, pasta, _hash_config(cfg))
+    _escrever_stream_minutos(df, pasta)
     return dados
 
 

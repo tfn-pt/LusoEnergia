@@ -297,3 +297,60 @@ Gates locais e clone limpo concluíram com 106 passed, 1 warning, lint limpo e N
 | Gráficos e controlos | Cada visual tem título simples, como ler, significado, legenda e unidade; sensibilidade P4 usa apenas opções pré-calculadas. | ✅ |
 | Gates | `bash scripts/verify_python.sh` → 106 passed, NB01–NB06; `npm run build`; `npm run test:contract`; `bash scripts/verify_dashboard.sh` verdes. | ✅ |
 | Capturas | `playwright-cli` em 1440 e 390 px; sem erros da aplicação na consola; capturas em `docs/capturas/16anos-*`. | ✅ |
+
+## Simulação em Tempo Real, Simplificação do Módulo 3 e Pitch NB06 — 2026-12-02
+
+| Bloco | Prova | Estado |
+|---|---|---|
+| Top 3 variáveis e artefacto horário | `top_variaveis` em `src/lusoenergia/cv.py`, `figura_top_variaveis` em `plots.py`, `p5_stream.json` (1 005 935 bytes, < 2 MB) em `artifacts.py`; `.venv\Scripts\python.exe -m lusoenergia.artifacts` concluído. | ✅ |
+| Dashboard (Etapas 2, 3 e 5) | Removido "Mapa dos dias parecidos" da Etapa 2; Etapa 3 simplificada para 14 dias com faixa de margem normal e top 3 pistas; nova Etapa 5 (`Pagina5.jsx`) com simulação hora a hora, salto por dia/hora e atalhos. `npm run test:contract` e `npm run build` verdes. | ✅ |
+| Auditoria visual Playwright | `playwright-cli` em 1440×900, 1024×768, 768×1024 e 390×844: `overflow: false` em todas as resoluções, 0 erros de consola; capturas em `docs/capturas/tab2_rotinas.png`, `tab3_previsao_full.png`, `tab5_stream_falha_full.png`, `tab5_stream_ausencia_full.png`, `mobile_390.png`. | ✅ |
+| Notebooks e Gates | `nbconvert` executou `03_previsao.ipynb` e `06_relatorio.ipynb` (formato pitch com top 3 e capturas); `pytest -q` → `110 passed, 1 warning`; `scripts/lint_paths.sh` → `Verificação de caminhos limpa.` | ✅ |
+
+## Upgrade SOTA: Minuto/Hora/Dia, Zero Leakage, Dark Theme e Pitch 10 min — 2026-12-02
+
+| Bloco | Prova | Estado |
+|---|---|---|
+| Causalidade e Granularidade | `_dados_p5_stream` e `_escrever_stream_minutos` em `src/lusoenergia/artifacts.py`: esperado causal (`shift(1)`), série diária/horária e 18 blocos mensais ao minuto em `stream_min/YYYY-MM.json` (< 2 MB cada). | ✅ |
+| Dashboard SOTA & Dark Theme | Toggle claro/escuro em `App.jsx`/`styles.css` + `PlotlyChart.jsx` reativo; `Pagina5.jsx` com escalas Minuto/Hora/Dia, botões `−`/`+` de velocidade, scrubber temporal, medidor SVG, alertas vermelhos (`#dc2626`) para falhas e notas *dummy-proof*. | ✅ |
+| Auditoria Visual Playwright | `playwright-cli` em 1440, 1024, 768 e 390 px (claro e escuro): `overflow: false`, 0 erros na consola, alerta vermelho validado em `28/04/2007 · 09:00` ao minuto (`docs/capturas/tab5_minuto_falha_dark.png`). | ✅ |
+| Pitch 10 min & Gates | `06_relatorio.ipynb` reestruturado para apresentação de 10 min sem `figura_sintese.png`; `nbconvert`, `pytest -q` (`110 passed`), `lint_paths.sh`, `npm run test:contract` e `npm run build` verdes. | ✅ |
+
+## Cockpit 2 Colunas, Confiança de Compra e Defesa NB06 — 2026-12-02
+
+| Bloco | Prova | Estado |
+|---|---|---|
+| Compra causal & tabela simples | `_compra_causal`, `acum_real`/`acum_esp` e `marcadores` em `artifacts.py`; `tabela_relatorio_simples` em `relatorio.py`; `p5_stream.json` e 18 blocos `stream_min/` abaixo de 2 MB. | ✅ |
+| Cockpit 2 colunas (`Pagina5.jsx`) | Controlo sticky à esquerda (sem scroll), Semáforo 3 estados, Medidor SVG, Hoje até esta hora, Compra Amanhã + Confiança e gráfico à direita; `npm run test:contract` e `npm run build` verdes. | ✅ |
+| Playwright & Gates finais | `playwright-cli` em 1440, 1024, 768 e 390 px: `overflow: false`, 0 erros na consola; `nbconvert` NB06 (`build/06_relatorio.ipynb`), `pytest -q` (`111 passed`) e `lint_paths.sh` verdes. | ✅ |
+
+## 6-KPI Cockpit, Alarmes Excesso/Mínimo, Top 5 e NB06 Completo — 2026-12-02
+
+| Bloco | Prova | Estado |
+|---|---|---|
+| Top 5, z-score & gráficos limpos | `top_variaveis(..., n=5)` em `cv.py`, `figura_missing_mensal`, `figura_consumo_mensal`, `figura_serie_lacunas` anotada e `figura_top_variaveis` em `plots.py`; `z` causal e atalhos excesso/mínimo em `artifacts.py`. | ✅ |
+| Cockpit 6-KPI & Paleta Light/Dark | Nova paleta Light (`#0f5c4d`/`#f4f7f6`) e Dark (`#10b981`/`#0b1110`); `Pagina5.jsx` com 6 KPIs, Semáforo 4 estados (Falha/Excesso/Mínimo-Ausência/Normal), CTA `▶ Iniciar`, controlo segmentado e nota de cálculo; `npm run test:contract` e `npm run build` verdes. | ✅ |
+| Playwright, NB03/NB06 & Gates | `playwright-cli` 1440/1024/768/390 px (`overflow: false`, 0 erros); `nbconvert` NB03 e NB06 (com PCA, t-SNE, Welford, Janela 60m, EWMA, Sinais A/B/C, z-score e ADWIN), `pytest -q` (`112 passed`) e `lint_paths.sh` verdes. | ✅ |
+
+## Eventos França 2007, Cockpit Zero-Scroll, Tema Global e NB06 In-Place — 2026-12-02
+
+| Bloco | Prova | Estado |
+|---|---|---|
+| Eventos históricos França 2007 | Pesquisa web confirmou Eleições Presidenciais (22/04 e 06/05/2007) e Mundial de Rugby (07/09 e 20/10/2007); adicionados a `artifacts.py` (`p5_stream.json`) e seletor em `Pagina5.jsx`. | ✅ |
+| Tema global & Cockpit zero-scroll | CSS unificado para Light/Dark em todo o site (`App.jsx`, `Pagina1`–`Pagina5`, `styles.css`); `playwright-cli` em `1440×900` confirmou `gridH=713px` (`fits900: true`) e `overflow: false` em `1440/1024/768/390 px`. | ✅ |
+| NB06 simplificado e executado | `notebooks/06_relatorio.ipynb` com 1 exemplo por secção (mantendo apenas PCA na exploração) executado `--inplace` (`614 558 bytes`, 0 erros); `pytest -q` (`112 passed`), `lint_paths.sh`, `npm run test:contract` e `npm run build` verdes. | ✅ |
+
+## Revamp Azul/Grafite, 4 Estações, Feed de Alertas e +11 Eventos França — 2026-12-02
+
+| Bloco | Prova | Estado |
+|---|---|---|
+| Paleta global & Feed do Operador | Novo tema Claro (Índigo `#2563eb`/Gelo `#f8fafc`) e Escuro (Grafite `#090d16`/Ardósia `#111827`/Azul `#38bdf8`); Feed de Alertas clicável (`Registo do turno`) e 11 eventos França (2007–2008) em `artifacts.py`/`Pagina5.jsx`. | ✅ |
+| Gráficos 4 Estações & Drift simples | `_pintar_estacoes` em `plots.py` aplicado a `figura_serie_lacunas`, `figura_consumo_mensal` (com etiquetas) e `figura_sinais_fluxo` (faixa ±1,25 + excessos/mínimos); `lavandaria_lag1` explicitada como Submedição 2 em `cv.py`. | ✅ |
+| NB06 portável, Playwright & Gates | `notebooks/06_relatorio.ipynb` com `raiz_do_repo()` executado `--inplace` (`2 280 142 bytes`, 0 erros); `playwright-cli` 1440/1024/768/390 px (`overflow: false`, `gridH=767px`, 0 erros); `lint_paths.sh`, `test:contract`, `build` e `pytest` verdes. | ✅ |
+
+## Estações Reforçadas e Capturas de Todos os Módulos no NB06 — 2026-12-02
+
+| Bloco | Prova | Estado |
+|---|---|---|
+| Cores fortes das 4 estações | `_ESTACOES_MAP` em `plots.py` atualizado (`#93c5fd`, `#6ee7b7`, `#fde047`, `#fdba74`) com barras `#1e3a8a` e etiquetas numéricas em `consumo_mensal.png`, `serie_diaria_lacunas.png` e `sinais_abc_diarios.png`. | ✅ |
+| Capturas Módulos 1–3 & NB06 | Capturas atualizadas `tab1_qualidade.png` e `tab2_rotinas.png` em `docs/capturas/` e integradas nas Secções 1 e 2 de `06_relatorio.ipynb` (`--inplace`: `3 278 326 bytes`, 0 erros); `lint_paths.sh` e `pytest` verdes. | ✅ |
