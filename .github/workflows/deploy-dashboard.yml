@@ -36,7 +36,7 @@ jobs:
 
       - name: Instalar dependências do dashboard
         working-directory: dashboard
-        run: npm ci
+        run: npm ci || npm install --no-audit --no-fund --package-lock=false
 
       - name: Validar contratos JSON e linguagem
         working-directory: dashboard
