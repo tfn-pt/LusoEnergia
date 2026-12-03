@@ -354,3 +354,11 @@ Gates locais e clone limpo concluíram com 106 passed, 1 warning, lint limpo e N
 |---|---|---|
 | Cores fortes das 4 estações | `_ESTACOES_MAP` em `plots.py` atualizado (`#93c5fd`, `#6ee7b7`, `#fde047`, `#fdba74`) com barras `#1e3a8a` e etiquetas numéricas em `consumo_mensal.png`, `serie_diaria_lacunas.png` e `sinais_abc_diarios.png`. | ✅ |
 | Capturas Módulos 1–3 & NB06 | Capturas atualizadas `tab1_qualidade.png` e `tab2_rotinas.png` em `docs/capturas/` e integradas nas Secções 1 e 2 de `06_relatorio.ipynb` (`--inplace`: `3 278 326 bytes`, 0 erros); `lint_paths.sh` e `pytest` verdes. | ✅ |
+
+## Documentação de entrega, slides, prints e deploy (entrega-final) — 2026-12-03
+
+| Bloco | Prova | Estado |
+|---|---|---|
+| Slides e identidade UBI | `slides/LusoEnergia_DEF.pptx`, `slides/README.md`, `assets/ubi_logo.png` e `assets/ubi_logo_dark.png` integrados em `entrega-final`, preservando os ficheiros pré-existentes da branch. | ✅ |
+| Capturas e `README.md` | 6 capturas Playwright em `assets/screenshots/` integradas no `README.md` com índice, badges reais, metodologia, resultados dos JSON oficiais e secção de transparência sobre uso de IA; 0 links quebrados. | ✅ |
+| Deploy GitHub Pages | `.github/workflows/deploy-dashboard.yml` configurado para `entrega-final` (`npm ci`, `test:contract`, `vite build` e publicação via `actions/deploy-pages@v4` quando GitHub Pages estiver ativo em Settings → Pages). | ✅ |
