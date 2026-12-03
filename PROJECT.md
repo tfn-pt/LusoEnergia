@@ -331,3 +331,14 @@ Gates locais e clone limpo concluíram com 106 passed, 1 warning, lint limpo e N
 | Testes | `tests/test_checkpoints.py` → 19 passed; suite completa 149 passed. | ✅ |
 | Gate | `scripts/verify_python.sh` com `PYTHONPATH` absoluto e venv no `PATH`; `env -u PYTHONPATH make verify_python` verde. Os notebooks de checkpoint não entram no gate (o glob continua `notebooks/0*.ipynb`). | ✅ |
 
+## Documentação de entrega, slides e prints do dashboard — 2026-12-03
+
+| Bloco | Prova | Estado |
+|---|---|---|
+| Slides organizados | `LusoEnergia_DEF.pptx` movido da raiz para `slides/LusoEnergia_DEF.pptx`; criado `slides/README.md` referenciando também `docs/apresentacao_LusoEnergia.{pdf,pptx,html}` (mantidos em `docs/` para compatibilidade com `test_apresentacao.py`). | ✅ |
+| Identidade UBI | Logótipo oficial da UBI extraído de `LusoEnergia_DEF.pptx` para `assets/ubi_logo.png` e variante clara `assets/ubi_logo_dark.png` (500×190 RGBA) usados via `<picture>` no topo do `README.md`. | ✅ |
+| Capturas Playwright | Dashboard servido localmente a partir de `dashboard/dist` em porta efémera (encerrado no fim); Playwright (`chromium-1255`) capturou 6 vistas em `assets/screenshots/` (`00_visao_geral.png` a `05_monitorizacao_sensibilidade.png`) a 1440 px com 0 erros de consola, todas inspecionadas visualmente. | ✅ |
+| `README.md` | Reescrito em PT-PT com índice clicável, badges reais das tecnologias usadas, metodologia, tabela de resultados a partir de `results/resultados.json` e `results/janela_medidas.json`, prints com legendas, guia de execução e secção dedicada ao uso de IA alinhada com `docs/ai_log.md`. | ✅ |
+| Validação | `bash scripts/lint_paths.sh` limpo; `cd dashboard && node scripts/verify-contract.mjs` verde; `PYTHONPATH=src .venv/bin/python -u -m pytest -v tests/test_package.py` (`1 passed`); verificação de links/imagens locais e ausência de termos proibidos verde. Ressalva local: ficheiros em `.venv/lib/python3.13/site-packages/pandas/` têm a flag `dataless` do iCloud no Desktop, impedindo importação rápida de pandas nesta sessão (nenhum ficheiro Python ou React foi alterado). | ✅ / 🟡 suite pandas local |
+| Deploy GitHub Pages | Workflow `.github/workflows/deploy-dashboard.yml` criado (checkout, Node 22, `npm ci`, `npm run test:contract`, `npm run build`, `.nojekyll`, `actions/deploy-pages@v4`); `README.md` atualizado com ligação para `https://tfn-pt.github.io/LusoEnergia/` e alterações publicadas em `origin/feat/w5-entrega-emmanoel`. | ✅ |
+

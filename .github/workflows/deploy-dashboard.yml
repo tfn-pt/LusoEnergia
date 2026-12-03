@@ -1,0 +1,68 @@
+name: Deploy Dashboard (GitHub Pages)
+
+on:
+  push:
+    branches:
+      - main
+      - feat/w5-entrega-emmanoel
+    paths:
+      - "dashboard/**"
+      - ".github/workflows/deploy-dashboard.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+
+      - name: Instalar dependências do dashboard
+        working-directory: dashboard
+        run: npm ci
+
+      - name: Validar contratos JSON e linguagem
+        working-directory: dashboard
+        run: npm run test:contract
+
+      - name: Gerar build estático (Vite)
+        working-directory: dashboard
+        run: npm run build
+
+      - name: Desativar processamento Jekyll
+        run: touch dashboard/dist/.nojekyll
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Carregar artefacto do dashboard
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dashboard/dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
