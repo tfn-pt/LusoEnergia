@@ -44,7 +44,7 @@
   - **Submedições:** `32,6%` termoacumulador/AC (`Sub_metering_3`), `8,5%` lavandaria (`Sub_metering_2`), `6,8%` cozinha (`Sub_metering_1`) e **`52,2%` não submedidos**.
   - **Comparação homóloga 2007 vs. 2008 (fev–jul):** variações de **`−15,7%` a `+24,9%`**, confirmando que 18 meses não permitem concluir comportamento anual fixo.
   - **10 outliers investigados (nunca apagados):** todos em meses frios (`8` ao fim de semana); maior consumo em `03/02/2007` (`67,16 kWh/dia`, madrugada `17,58 kWh`, `Sub_metering_3` `17,83 kWh`).
-  - **PCA (2 componentes em 543 dias × 24h normalizadas):** `PC1 = 22,39%` (alto = mais consumo às `21h`, `20h`, `07h` e menos às `12h`–`14h`), `PC2 = 15,39%` (alto = mais às `07h`–`09h` e menos às `18h`–`20h`), acumulado **`37,78%`**; correlação com fim de semana `r = −0,345` (PC1) e `−0,396` (PC2) — separação parcial. *(Corrigido em 2026-11-26: a versão anterior atribuía «20h» ao PC2, mas esse valor era a 2.ª hora mais forte do PC1.)*
+  - **PCA (2 componentes em 543 dias × 24h normalizadas):** `PC1 = 22,39%` (loadings perto das `21h`), `PC2 = 15,39%` (`20h`), acumulado **`37,78%`**; correlação `PC1`/fim de semana `r = −0,345` (sobreposição parcial).
   - **t-SNE (3 seeds via `default_rng([107742, 2])`):** *trustworthiness* = **`0,9501`** nas três seeds; nota interpretativa explícita limita a leitura a vizinhanças locais.
 - **Pergunta livre (`docs/pergunta_livre.md`, `ausencias.py`, `data/external/ferias_zonaC.csv`, `NB05`):**
   - 8 períodos de férias escolares Zona C verificados em `education.gouv.fr` (`verificado_em = 2026-11-11`; associação Sceaux → Zona C documentada como inferência via Académie de Versailles).

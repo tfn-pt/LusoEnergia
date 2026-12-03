@@ -30,12 +30,13 @@ def finalize_fig(fig, titulo: str, fonte: str, saida: str | Path,
     """Aplica título, subtítulo "Como ler" opcional e fonte, e grava a figura."""
     destino = Path(saida)
     destino.parent.mkdir(parents=True, exist_ok=True)
+    altura = fig.get_figheight()
     fig.suptitle(titulo, fontsize=13, fontweight="bold", y=0.995)
-    topo = 0.94
+    topo = 0.995 - 0.45 / altura
     if subtitulo:
-        fig.text(0.5, 0.955, subtitulo, ha="center", va="top", fontsize=9.5, color="#33473f",
-                 wrap=True)
-        topo = 0.91
+        y_sub = 0.995 - 0.36 / altura
+        fig.text(0.5, y_sub, subtitulo, ha="center", va="top", fontsize=9.5, color="#33473f", wrap=True)
+        topo = y_sub - 0.4 / altura
     fig.text(0.01, 0.005, f"Fonte: {fonte}", ha="left", fontsize=8, color="#4a6059")
     fig.tight_layout(rect=(0, 0.03, 1, topo))
     fig.savefig(destino, dpi=150, bbox_inches="tight")
@@ -359,42 +360,105 @@ def figura_tsne(coordenadas, saida: str | Path) -> Path:
                   "distâncias grandes não têm significado.")
 
 
+def _eixo_limpo(ax) -> None:
+    """Retira molduras desnecessárias e deixa só linhas guia leves."""
+    for lado in ("top", "right"):
+        ax.spines[lado].set_visible(False)
+    ax.grid(axis="y", color="#e5e7eb", linewidth=0.8)
+    ax.set_axisbelow(True)
+
+
+def _rotular_fim(ax, x, y, texto: str, cor: str, dy: int = 0) -> None:
+    """Escreve o nome da série no fim da linha, em vez de uma legenda."""
+    ax.annotate(texto, (x, y), xytext=(6, dy), textcoords="offset points", color=cor,
+                fontsize=9.5, fontweight="bold", va="center")
+
+
 def figura_replay(resultados: pd.DataFrame, saida: str | Path) -> Path:
-    """Compara Welford, janela móvel e EWMA num replay minuto a minuto."""
+    """Replay minuto a minuto: média de 60 min em destaque, Welford e EWMA como apoio."""
+    import matplotlib.dates as mdates
     fig, ax = plt.subplots(figsize=(12, 4.4))
-    estilos = [("mean", "Média desde o início (Welford)", "#64748b"),
-               ("janela_mean", "Média dos últimos 60 min (janela móvel)", "#28775f"),
-               ("ewma", "Média que pesa mais o último minuto (EWMA)", "#d97706")]
-    for coluna, rotulo, cor in estilos:
-        ax.plot(resultados.index, resultados[coluna], label=rotulo, color=cor, linewidth=1.3)
-    ax.set(xlabel="Hora do dia observado", ylabel="Potência ativa (kW)", ylim=(0, None))
-    ax.legend()
-    ax.grid(axis="y", linestyle=":", alpha=0.3)
+    fim = resultados.index[-1]
+    ax.plot(resultados.index, resultados["ewma"], color="#f3c58a", linewidth=0.7)
+    ax.plot(resultados.index, resultados["janela_mean"], color="#28775f", linewidth=2.4)
+    ax.plot(resultados.index, resultados["mean"], color="#172d27", linewidth=1.6, linestyle="--")
+    _rotular_fim(ax, fim, resultados["janela_mean"].iloc[-1], "média dos últimos 60 min", "#28775f", 8)
+    _rotular_fim(ax, fim, resultados["mean"].iloc[-1], "média desde o início (Welford)", "#172d27", -8)
+    _rotular_fim(ax, fim, resultados["ewma"].max(), "EWMA (quase o valor de cada minuto)", "#d97706")
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%Hh"))
+    ax.set(ylabel="Potência (kW)", ylim=(0, None), xlim=(resultados.index[0], fim))
+    _eixo_limpo(ax)
     return finalize_fig(
-        fig, "Três formas de fazer a média em tempo real: a EWMA reage logo, a de Welford quase não mexe",
-        "UCI Household Power (replay minuto a minuto)", saida,
-        subtitulo="Como ler: as três linhas recebem os mesmos minutos, um de cada vez. Quanto mais a linha sobe e desce, "
-                  "mais depressa essa média reage a um aparelho que liga ou desliga.")
+        fig, "A média dos últimos 60 min segue o dia; a média desde o início quase não mexe",
+        "UCI Household Power (replay minuto a minuto do dia completo de maior consumo)", saida,
+        subtitulo="Como ler: as três médias recebem os mesmos minutos, um de cada vez. Linha verde = o que o operador veria; "
+                  "laranja clara ao fundo = reage a cada aparelho que liga ou desliga.")
 
 
 def figura_sinais_fluxo(sinais: pd.DataFrame, saida: str | Path) -> Path:
-    """Desenha sinais A/B/C com estações ao fundo, sem declarar origens."""
-    fig, ax = plt.subplots(figsize=(12, 4.6))
-    _sombrear_estacoes(ax, sinais.index.min(), sinais.index.max() + pd.Timedelta(days=1))
-    estilos = [("A", "A · consumo do dia (kWh/dia)", "#28775f"),
-               ("B", "B · diferença face ao dia típico da semana (kWh)", "#d97706"),
-               ("C", "C · diferença face a 7 dias antes (kWh)", "#0071e3")]
-    for coluna, rotulo, cor in estilos:
-        ax.plot(sinais.index, sinais[coluna], label=rotulo, color=cor, linewidth=0.9, zorder=2)
-    ax.axhline(0, color="#94a3b8", linewidth=0.8, linestyle="--")
-    ax.set(xlabel="Data", ylabel="Energia / diferença (kWh/dia)")
-    ax.legend(title="Sinal vigiado", fontsize=8, loc="lower left")
-    ax.grid(axis="y", linestyle=":", alpha=0.3)
+    """Três painéis empilhados (A, B, C), um sinal por painel, com estações ao fundo."""
+    nomes = [("A", "A · consumo do dia (kWh)", "#28775f"),
+             ("B", "B · diferença face ao dia típico da semana (kWh)", "#d97706"),
+             ("C", "C · diferença face ao mesmo dia 7 dias antes (kWh)", "#0071e3")]
+    fig, eixos = plt.subplots(3, 1, figsize=(12, 7.2), sharex=True)
+    fim = sinais.index.max() + pd.Timedelta(days=1)
+    for i, (ax, (col, rotulo, cor)) in enumerate(zip(eixos, nomes)):
+        _sombrear_estacoes(ax, sinais.index.min(), fim, rotular=(i == 0))
+        ax.plot(sinais.index, sinais[col], color=cor, linewidth=0.9, zorder=2)
+        if col != "A":
+            ax.axhline(0, color="#64748b", linewidth=0.8)
+        ax.set_title(rotulo, loc="left", fontsize=10, color=cor, fontweight="bold")
+        ax.set_xlim(sinais.index.min(), fim)
+        _eixo_limpo(ax)
     return finalize_fig(
-        fig, "O sinal A sobe e desce com as estações; B e C tiram o ritmo da semana e ficam perto de zero",
+        fig, "O consumo (A) sobe e desce com as estações; B e C oscilam à volta de zero",
         "UCI Household Power (fundo = estação pelo calendário)", saida,
-        subtitulo="Como ler: se só o A muda quando muda a estação, é compatível com variação sazonal; uma mudança que "
-                  "aparece também em B e C e dura é candidata a mudança de rotina (leitura exploratória).")
+        subtitulo="Como ler: um sinal por painel. B e C retiram o ritmo da semana; uma mudança só é candidata a mudança "
+                  "de rotina se aparecer também em B e C e durar (leitura exploratória).")
+
+
+def _medias_por_dobra(metricas: pd.DataFrame, modelo: str) -> pd.DataFrame:
+    """Erro médio (MAE) por dobra do modelo indicado e da referência lag-7."""
+    sel = metricas[metricas["modelo"].isin([modelo, "baseline_lag"])]
+    return sel.pivot_table(index="dobra", columns="modelo", values="mae", aggfunc="mean")
+
+
+def figura_erro_dobras(metricas: pd.DataFrame, saida: str | Path, modelo: str = "ridge_filter") -> Path:
+    """Barras lado a lado: erro da previsão vs. cópia da semana passada em cada período de teste."""
+    tabela = _medias_por_dobra(metricas, modelo)
+    x = np.arange(len(tabela))
+    fig, ax = plt.subplots(figsize=(10, 4.4))
+    for desvio, col, cor, nome in ((-0.2, "baseline_lag", "#b8c2cc", "cópia da semana passada"),
+                                   (0.2, modelo, "#28775f", "previsão")):
+        barras = ax.bar(x + desvio, tabela[col], width=0.38, color=cor, label=nome)
+        ax.bar_label(barras, labels=[f"{v:.1f}".replace(".", ",") for v in tabela[col]], fontsize=9, padding=2)
+    ganhos = int((tabela[modelo] < tabela["baseline_lag"]).sum())
+    ax.set(xticks=x, ylabel="Erro médio (kWh por dia)", ylim=(0, tabela.to_numpy().max() * 1.25))
+    ax.set_xticklabels([f"período {d}" for d in tabela.index])
+    ax.legend(frameon=False, ncol=2, loc="upper left")
+    _eixo_limpo(ax)
+    return finalize_fig(
+        fig, f"A previsão erra menos do que copiar a semana passada em {ganhos} de {len(tabela)} períodos",
+        "TimeSeriesSplit (5 períodos por ordem temporal; só dias anteriores e calendário)", saida,
+        subtitulo="Como ler: em cada período de teste, a barra verde (previsão) deve ser mais baixa do que a cinzenta. "
+                  "Os períodos partilham dados de treino: não são independentes.")
+
+
+def figura_delta_submedicoes(delta: pd.DataFrame, saida: str | Path) -> Path:
+    """Quanto o erro sobe em cada período quando se retiram as 3 submedições."""
+    fig, ax = plt.subplots(figsize=(10, 4))
+    cores = ["#c2410c" if v > 0 else "#28775f" for v in delta["delta_mae"]]
+    barras = ax.bar([f"período {d}" for d in delta["dobra"]], delta["delta_mae"], color=cores, width=0.55)
+    ax.bar_label(barras, labels=[f"{v:+.2f}".replace(".", ",") for v in delta["delta_mae"]], fontsize=9, padding=2)
+    ax.axhline(0, color="#172d27", linewidth=0.8)
+    ax.set(ylabel="Erro a mais (kWh por dia)")
+    _eixo_limpo(ax)
+    sobe = int((delta["delta_mae"] > 0).sum())
+    return finalize_fig(
+        fig, f"Sem as 3 submedições, o erro sobe em {sobe} de {len(delta)} períodos "
+             f"(média {delta['delta_mae'].mean():+.3f} kWh/dia)".replace(".", ","),
+        "Mesmo Pipeline e mesmos períodos, com e sem cozinha, lavandaria e termoacumulador/AC", saida,
+        subtitulo="Como ler: barra acima de zero = a previsão piora quando se retiram as submedições.")
 
 
 def figura_sintese_resultados(resultado: dict, saida: str | Path) -> Path:

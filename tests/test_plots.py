@@ -157,3 +157,13 @@ def test_figura_pca_loadings_e_pca_com_leituras_gravam(tmp_path):
     idx = pd.date_range("2007-02-01", periods=8, freq="D")
     scores = pd.DataFrame({"pc1": range(8), "pc2": range(8, 16)}, index=idx)
     assert figura_pca(scores, tmp_path / "pca2.png", [leitura, leitura]).exists()
+
+
+def test_figuras_previsao_por_dobra_e_submedicoes_gravam(tmp_path):
+    """Gera os gráficos simples do NB03 a partir de métricas sintéticas."""
+    from lusoenergia.plots import figura_delta_submedicoes, figura_erro_dobras
+    metricas = pd.DataFrame({"dobra": [1, 1, 2, 2], "modelo": ["ridge_filter", "baseline_lag"] * 2,
+                             "mae": [5.0, 6.0, 7.0, 6.5]})
+    assert figura_erro_dobras(metricas, tmp_path / "dobras.png").exists()
+    delta = pd.DataFrame({"dobra": [1, 2], "delta_mae": [0.1, -0.05]})
+    assert figura_delta_submedicoes(delta, tmp_path / "delta.png").exists()

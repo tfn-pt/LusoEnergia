@@ -220,21 +220,88 @@ def _guardar_simples(fig, nome: str, titulo: str, como_ler: str | None, raiz: Pa
     return _guardar(fig, nome, titulo, None, raiz)
 
 
-def texto_cp3(fontes: dict):
-    """Resume, em quatro frases curtas, previsão, mudanças, alarmes e ausências."""
+def _numeros_cp3(fontes: dict) -> dict:
+    """Junta os números do CP3 diretamente dos JSON oficiais (sem recalcular modelos)."""
     d = fontes["resultado"]["dados"]
     p3, p4, aus = d["p3_previsao"], d["p4_fluxo"], d["ausencias"]
-    v, comp = p3["resumo_veredicto"], p3["comparacao_referencia"][0]
     sel = next(r for r in p4["grelha_alarmes"] if r["selecionado"])
-    pistas = aus["pistas_baixo_consumo"]
+    ep = aus["episodios"][0]
+    bloco = next((p for p in aus["pistas_baixo_consumo"] if p["inicio"] == ep["inicio"]), {})
+    delta = [x["delta_mae"] for x in p3["delta_mae_submedicoes"]]
+    return {"v": p3["resumo_veredicto"], "comp": p3["comparacao_referencia"][0],
+            "delta": sum(delta) / len(delta), "sel": sel, "n_comb": len(fontes["grelha"]["grelha_alarmes"]),
+            "n_inj": sum(f["n"] for f in sel["recall_por_fator"]), "alarme": p4["alarmes_observados"][0],
+            "adwin": {x["sinal"]: x["n_mudancas"] for x in p4["resumo_sinais"]}, "lacuna": fontes["janela"]["maior_lacuna"],
+            "b_com_a": len({x["t"] for x in p4["adwin"] if x["sinal"] == "B"} & {x["t"] for x in p4["adwin"] if x["sinal"] == "A"}),
+            "ep": ep, "bloco": bloco, "pistas": aus["pistas_baixo_consumo"], "estado": aus["estado_avaliacao"]}
+
+
+def texto_cp3(fontes: dict):
+    """Resumo em números do CP3: uma linha por resultado, tudo lido dos JSON oficiais."""
+    n = _numeros_cp3(fontes)
+    v, sel, ep, pistas = n["v"], n["sel"], n["ep"], n["pistas"]
     return _md(
-        f"- **Previsão do dia seguinte:** erro médio de **{_n(v['erro_kwh'])} kWh/dia**, contra {_n(v['referencia_kwh'])} "
-        f"de copiar a semana passada (melhor em {comp['melhor_em_periodos']} de {comp['n_periodos']} períodos).\n"
-        "- **Mudanças de nível:** as mudanças assinaladas no consumo diário acompanham a subida e a descida do consumo ao longo das estações.\n"
-        f"- **Alarmes:** a configuração escolhida dá **{_n(sel['fa'])} falsos alarmes por mês** e encontra "
-        f"{_n(sel['recall'] * 100, 0)}% das anomalias de teste (valor otimista).\n"
-        f"- **Ausências:** {sum(p['em_ferias'] for p in pistas)} de {len(pistas)} períodos de consumo muito baixo "
-        "coincidem com férias escolares (proxy pelo calendário).")
+        "| Tema | Número | Leitura simples |\n|---|---|---|\n"
+        f"| Previsão do dia seguinte | **{_n(v['erro_kwh'], 2)}** vs. {_n(v['referencia_kwh'], 2)} kWh/dia | erra menos do que copiar a semana passada "
+        f"(melhor em {n['comp']['melhor_em_periodos']} de {n['comp']['n_periodos']} períodos) |\n"
+        f"| Sem as 3 submedições | **+{_n(n['delta'], 3)}** kWh/dia de erro | as submedições ajudam a prever |\n"
+        f"| Mudanças de nível (ADWIN) | A **{n['adwin']['A']}** · B **{n['adwin']['B']}** · C **{n['adwin']['C']}** | "
+        "bruto e desvio semanal mudam; a diferença a 7 dias não |\n"
+        f"| Alarme escolhido | janela {sel['janela']} dias · z = {_n(sel['limiar'], 2)} · alpha = {_n(sel['ewma_alpha'], 1)} | "
+        f"**{_n(sel['fa'], 2)}** falsos alarmes/mês e **{_n(sel['recall'] * 100)}%** de deteção sintética (otimista) |\n"
+        f"| Maior alarme | {_d(n['alarme']['data'])} · z = {_n(n['alarme']['distancia_esperado'], 2)} | compatível com falso alarme ligado à falha longa |\n"
+        f"| Episódio de ausência | {_d(ep['inicio'])}–{_d(ep['fim'])} · {ep['n_dias']} dias · {_n(ep['fracao_normal'] * 100, 0)}% do normal | "
+        "compatível com a casa vazia, em férias (proxy pelo calendário) |\n"
+        f"| Blocos de consumo baixo | **{sum(p['em_ferias'] for p in pistas)} de {len(pistas)}** em férias | pista pelo calendário, não confirmação |\n"
+        "| Avaliação final (RUN_FINAL) | run_final = false | só corre uma vez, depois de congelar H1–H3 |")
+
+
+def resumo_cp3_previsao(fontes: dict):
+    """Leitura curta da previsão e do valor das submedições."""
+    n = _numeros_cp3(fontes)
+    v, comp = n["v"], n["comp"]
+    return _md(
+        f"- O modelo erra em média **{_n(v['erro_kwh'], 2)} kWh/dia**; copiar o mesmo dia da semana passada erra "
+        f"**{_n(v['referencia_kwh'], 2)} kWh/dia** ({_n(v['melhoria_pct'])}% menos erro). Ganha em "
+        f"**{comp['melhor_em_periodos']} de {comp['n_periodos']}** períodos de teste — não em todos.\n"
+        f"- Retirar as 3 submedições (cozinha, lavandaria, termoacumulador/AC) aumenta o erro médio em "
+        f"**+{_n(n['delta'], 3)} kWh/dia**.\n"
+        "- Só se usam dias anteriores e o calendário, avaliados por ordem temporal: não permite concluir o desempenho noutras casas.")
+
+
+def resumo_cp3_alarmes(fontes: dict):
+    """Leitura curta das mudanças ADWIN, da configuração de alarme e do maior alarme."""
+    n = _numeros_cp3(fontes)
+    sel, al, lac = n["sel"], n["alarme"], n["lacuna"]
+    return _md(
+        f"- **Mudanças de nível (ADWIN):** {n['adwin']['A']} no consumo bruto (A), {n['adwin']['B']} no desvio ao dia típico da "
+        f"semana (B) e {n['adwin']['C']} na diferença a 7 dias (C). {n['b_com_a']} das mudanças de B caem nas mesmas datas que as de A "
+        "e nenhuma aparece em C; pela regra do projeto (estrutural só se persiste, aparece em B e C e não coincide com a estação), "
+        "não permite concluir uma mudança estrutural.\n"
+        f"- **Configuração escolhida** entre {n['n_comb']} combinações: janela de **{sel['janela']} dias**, limiar **z = "
+        f"{_n(sel['limiar'], 2)}**, EWMA alpha = **{_n(sel['ewma_alpha'], 1)}** → **{_n(sel['fa'], 2)} falsos alarmes/mês** e "
+        f"**{_n(sel['recall'] * 100)}%** das {n['n_inj']} anomalias injetadas encontradas. Este valor é **otimista**: foi medido "
+        "nas mesmas injeções usadas para escolher a configuração.\n"
+        f"- **Maior desvio:** {_d(al['data'])} (z = {_n(al['distancia_esperado'], 2)}), logo depois da falha longa de "
+        f"{_d(lac['inicio'])} a {_d(lac['fim'])} — compatível com falso alarme associado à falha de medição.")
+
+
+def resumo_cp3_ausencias(fontes: dict):
+    """Leitura curta do episódio sinalizado, dos blocos em férias e do estado do RUN_FINAL."""
+    from lusoenergia.ausencias import wilson
+    n = _numeros_cp3(fontes)
+    ep, pistas, bloco = n["ep"], n["pistas"], n["bloco"]
+    k = sum(p["em_ferias"] for p in pistas)
+    ic = wilson(k, len(pistas))
+    cozinha = (f", com a cozinha a **0,0 kWh** de {_d(bloco['inicio'])} a {_d(bloco['fim'])}" if bloco.get("cozinha_zero") else "")
+    return _md(
+        f"- **Episódio sinalizado:** {_d(ep['inicio'])} a {_d(ep['fim'])} — **{ep['n_dias']} dias** a "
+        f"**{_n(ep['fracao_normal'] * 100, 0)}%** do consumo normal{cozinha}"
+        f"{', em férias escolares (proxy pelo calendário)' if ep['em_ferias'] else ''}.\n"
+        f"- **{k} de {len(pistas)}** blocos de consumo muito baixo coincidem com férias escolares (IC95 de Wilson "
+        f"{_n(ic[0], 2)}–{_n(ic[1], 2)}: com tão poucos blocos, a incerteza é grande).\n"
+        f"- **Estado:** {n['estado']} O RUN_FINAL só corre uma vez, depois de congelar H1–H3; até lá a fiabilidade fica "
+        "estimada com ausências sintéticas e não permite concluir nada sobre ausências reais.")
 
 
 def figura_cp3_previsao(fontes: dict, raiz: Path | None = None):
@@ -253,7 +320,7 @@ def figura_cp3_previsao(fontes: dict, raiz: Path | None = None):
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%d/%m"))
     _limpar(ax)
     return _guardar_simples(fig, "cp3_previsao.png",
-                    f"A previsão segue o consumo real com um erro médio de {_n(v['erro_kwh'])} kWh/dia",
+                    f"A previsão segue o consumo real com um erro médio de {_n(v['erro_kwh'], 2)} kWh/dia",
                     "Como ler: linha escura = o que a casa gastou; verde = o que se previa na véspera. Quanto mais juntas, melhor.", raiz)
 
 
@@ -339,23 +406,66 @@ def texto_cp4(fontes: dict):
         "| Livre · Ausências | detetor pronto, sem avaliação final | auditoria retrospetiva até haver etiquetas reais |")
 
 
-def figura_cp4(fontes: dict, raiz: Path | None = None):
-    """Quatro números grandes, um por Parte, sem gráficos secundários."""
+VERDE, CINZA, VERMELHO, LARANJA = "#28775f", "#b8c2cc", "#c2410c", "#d97706"
+
+
+def _barras(ax, rotulos: list[str], valores: list[float], cores: list[str], textos: list[str],
+            titulo: str, nota: str) -> None:
+    """Barras horizontais com o valor escrito ao lado: sem eixo para ler, só a comparação."""
+    y = range(len(valores))[::-1]
+    ax.barh(list(y), valores, color=cores, height=0.6)
+    for yi, v, t in zip(y, valores, textos):
+        ax.text(v + max(valores) * 0.02, yi, t, va="center", fontsize=11, fontweight="bold", color="#172d27")
+    ax.set_yticks(list(y), rotulos, fontsize=10.5)
+    ax.set_xlim(0, max(valores) * 1.45)
+    ax.xaxis.set_visible(False)
+    for lado in ("top", "right", "bottom"):
+        ax.spines[lado].set_visible(False)
+    ax.tick_params(axis="y", length=0)
+    ax.set_title(titulo, loc="left", fontsize=12.5, fontweight="bold", color="#172d27", pad=22)
+    ax.text(0, 1.03, nota, transform=ax.transAxes, fontsize=9.5, color="#4a6059")
+
+
+def _paineis_cp4(fontes: dict) -> list[dict]:
+    """Prepara os cinco painéis do CP4 (um por Parte) só com números dos JSON oficiais."""
     d = fontes["resultado"]["dados"]
-    k, fs = d["p1_qualidade"]["kpis"], d["p2_perfis"]["resumo_fim_semana"]
-    v = d["p3_previsao"]["resumo_veredicto"]
-    sel = next(r for r in d["p4_fluxo"]["grelha_alarmes"] if r["selecionado"])
-    cartoes = [(f"{_n(k['missing_pct'], 1)}%", "dos minutos sem leitura"),
-               (f"+{_n(fs['diferenca_pct'], 0)}%", "de consumo ao fim de semana"),
-               (f"{_n(v['erro_kwh'])} kWh", "de erro médio na previsão\n(cópia da semana: " + _n(v['referencia_kwh']) + ")"),
-               (_n(sel["fa"]), "falsos alarmes por mês")]
-    fig, eixos = plt.subplots(1, 4, figsize=(13, 2.8))
-    for ax, (numero, legenda), parte in zip(eixos, cartoes, ("I · Dados", "II · Hábitos", "III · Previsão", "IV · Alarmes")):
-        ax.axis("off")
-        ax.text(0.5, 0.92, parte, ha="center", fontsize=10, color="#4a6059")
-        ax.text(0.5, 0.5, numero, ha="center", fontsize=26, fontweight="bold", color="#172d27")
-        ax.text(0.5, 0.1, legenda, ha="center", va="top", fontsize=10, color="#33473f")
-    return _guardar_simples(fig, "cp4_sintese.png", "O projeto em quatro números (uma só habitação)", None, raiz)
+    cal, fs = d["p1_qualidade"]["missing_calendario"], d["p2_perfis"]["resumo_fim_semana"]
+    v, sel = d["p3_previsao"]["resumo_veredicto"], next(r for r in d["p4_fluxo"]["grelha_alarmes"] if r["selecionado"])
+    k, n = sum(f["k"] for f in sel["recall_por_fator"]), sum(f["n"] for f in sel["recall_por_fator"])
+    pistas = d["ausencias"]["pistas_baixo_consumo"]
+    ferias = sum(p["em_ferias"] for p in pistas)
+    dias = [sum(c["min_em_falta"] == 0 for c in cal), sum(0 < c["min_em_falta"] < 1440 for c in cal),
+            sum(c["min_em_falta"] >= 1440 for c in cal)]
+    return [
+        dict(r=["completos", "com falhas", "vazio"], v=dias, c=[VERDE, LARANJA, VERMELHO],
+             t=[f"{x} dia" if x == 1 else f"{x} dias" for x in dias], titulo="I · Quase todos os dias estão completos",
+             nota=f"{len(cal)} dias medidos; faltam {_n(d['p1_qualidade']['kpis']['missing_pct'], 1)}% dos minutos"),
+        dict(r=["dia útil", "fim de semana"], v=[fs["dia_util_kwh"], fs["fim_de_semana_kwh"]], c=[CINZA, VERDE],
+             t=[f"{_n(fs['dia_util_kwh'])} kWh", f"{_n(fs['fim_de_semana_kwh'])} kWh"],
+             titulo=f"II · Ao fim de semana gasta-se +{_n(fs['diferenca_pct'], 0)}%", nota="energia média por dia"),
+        dict(r=["cópia da semana", "previsão"], v=[v["referencia_kwh"], v["erro_kwh"]], c=[CINZA, VERDE],
+             t=[f"{_n(v['referencia_kwh'], 2)} kWh", f"{_n(v['erro_kwh'], 2)} kWh"],
+             titulo=f"III · A previsão erra {_n(v['melhoria_pct'], 0)}% menos", nota="erro médio por dia (barra menor = melhor)"),
+        dict(r=["encontradas", "escaparam"], v=[k, n - k], c=[VERDE, CINZA], t=[f"{k} de {n}", f"{n - k} de {n}"],
+             titulo=f"IV · Alarme encontra {_n(k / n * 100, 0)}% das anomalias de teste",
+             nota=f"custo: {_n(sel['fa'])} falsos alarmes por mês · valor otimista"),
+        dict(r=["em férias", "fora de férias"], v=[ferias, len(pistas) - ferias], c=[VERDE, CINZA],
+             t=[f"{ferias} de {len(pistas)}", f"{len(pistas) - ferias} de {len(pistas)}"],
+             titulo="Livre · Consumo muito baixo coincide com férias",
+             nota="períodos de consumo muito baixo · proxy pelo calendário"),
+    ]
+
+
+def figura_cp4(fontes: dict, raiz: Path | None = None):
+    """Painel-síntese: cinco gráficos de barras simples, um por Parte, com o valor escrito."""
+    fig = plt.figure(figsize=(16, 8.2))
+    grade = fig.add_gridspec(2, 6, hspace=0.75, wspace=2.4)
+    posicoes = [grade[0, 0:2], grade[0, 2:4], grade[0, 4:6], grade[1, 0:3], grade[1, 3:6]]
+    for pos, painel in zip(posicoes, _paineis_cp4(fontes)):
+        _barras(fig.add_subplot(pos), painel["r"], painel["v"], painel["c"], painel["t"],
+                painel["titulo"], painel["nota"])
+    return _guardar_simples(fig, "cp4_sintese.png",
+                            "O projeto em cinco gráficos: verde = resultado do projeto, cinzento = comparação", None, raiz)
 
 
 def leitura_cp4(fontes: dict):
